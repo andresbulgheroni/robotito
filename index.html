@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotito · Armá tu primer robot a control remoto</title>
+<meta name="description" content="Guía completa, paso a paso, para armar un robot de 4 ruedas a control remoto con ESP32-S3 y MicroPython, manejado desde el celular por WiFi.">
+<meta name="theme-color" content="#e2560b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='9' width='24' height='16' rx='5' fill='%23e2560b'/%3E%3Ccircle cx='12' cy='17' r='3' fill='%23fff'/%3E%3Ccircle cx='20' cy='17' r='3' fill='%23fff'/%3E%3Crect x='15' y='3' width='2' height='6' fill='%23e2560b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  // tema antes de pintar (evita parpadeo)
+  (function () {
+    var t = localStorage.getItem("tema");
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+</head>
+<body>
+
+<!-- Íconos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-tip" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-danger" viewBox="0 0 24 24"><path d="M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8L8 2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.5v5.5M12 16.2v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5.1 18.3 5.1c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13M6 11l6 6 6-6M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Abrir índice"><svg><use href="#i-menu"/></svg></button>
+  <a class="brand" href="#inicio">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="9" width="24" height="16" rx="5" fill="var(--acc)"/><circle cx="12" cy="17" r="3" fill="#fff"/><circle cx="20" cy="17" r="3" fill="#fff"/><rect x="15" y="3" width="2" height="6" fill="var(--acc)"/><circle cx="16" cy="3" r="2" fill="var(--acc)"/></svg>
+    Robotito
+  </a>
+  <span class="muted small hide-sm">· guía de armado v1</span>
+  <span class="spacer"></span>
+  <a class="icon-btn hide-sm" data-repo-link href="#" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg> Código</a>
+  <button class="icon-btn" id="theme-btn" aria-label="Cambiar tema claro/oscuro"><svg><use href="#i-moon"/></svg></button>
+  <div class="progress-rail"><i id="read-progress"></i></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Índice">
+    <h4>Arranque</h4>
+    <a href="#inicio"><span class="n">00</span>Inicio</a>
+    <a href="#ruta"><span class="n">01</span>Hoja de ruta</a>
+    <a href="#cerebro"><span class="n">02</span>¿Arduino, ESP32 o Raspberry?</a>
+    <h4>Entender</h4>
+    <a href="#conceptos"><span class="n">03</span>Conceptos clave</a>
+    <a href="#arquitectura"><span class="n">04</span>Cómo funciona el robot</a>
+    <h4>Comprar</h4>
+    <a href="#materiales"><span class="n">05</span>Materiales</a>
+    <a href="#herramientas"><span class="n">06</span>Herramientas</a>
+    <h4>Armar</h4>
+    <a href="#pasos"><span class="n">07</span>Paso a paso</a>
+    <a href="#conexiones"><span class="n">08</span>Conexiones</a>
+    <a href="#codigo"><span class="n">09</span>El código</a>
+    <a href="#simulador"><span class="n">10</span>Simulador de manejo</a>
+    <h4>Seguir</h4>
+    <a href="#problemas"><span class="n">11</span>Solución de problemas</a>
+    <a href="#seguridad"><span class="n">12</span>Seguridad</a>
+    <a href="#siguiente"><span class="n">13</span>Qué sigue</a>
+    <a href="#glosario"><span class="n">14</span>Glosario</a>
+    <div class="toc-progress">
+      <b>Tu progreso</b>
+      <div class="muted" id="prog-txt">0 de 11 pasos · 0 de 18 materiales</div>
+      <div class="bar"><i id="prog-bar"></i></div>
+    </div>
+  </nav>
+
+  <main class="content">
+
+<!-- =============================== INICIO =============================== -->
+<section class="hero" id="inicio">
+  <div>
+    <div class="eyebrow">Guía de armado · Fase 1</div>
+    <h1>Armá tu primer <em>robot</em> a control remoto</h1>
+    <p class="lead">Desde cero y sin saber de electrónica: qué comprar, cómo conectar cada cable, cómo programarlo y cómo manejarlo desde el celular. Un robot de 4 ruedas con <b>ESP32‑S3</b> y <b>MicroPython</b>, sin Arduino.</p>
+    <ul class="chips">
+      <li class="chip">Nivel <b>principiante</b></li>
+      <li class="chip">Tiempo <b>2 fines de semana</b></li>
+      <li class="chip">Costo <b>≈ USD 55–95</b></li>
+      <li class="chip">Control <b>WiFi desde el celu</b></li>
+    </ul>
+    <div class="btns">
+      <a class="btn primary" href="#pasos">Empezar el paso a paso <svg><use href="#i-arrow"/></svg></a>
+      <a class="btn" href="#materiales">Ver materiales</a>
+      <a class="btn" href="#simulador">Probar el simulador</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 420 320">
+      <!-- ondas wifi -->
+      <g class="acc-stroke" stroke-linecap="round" opacity=".9">
+        <path d="M232 70a34 34 0 0 1 48 0"/><path d="M220 56a52 52 0 0 1 72 0" opacity=".6"/><path d="M208 42a70 70 0 0 1 96 0" opacity=".35"/>
+      </g>
+      <circle cx="256" cy="86" r="5" class="acc-fill"/>
+      <!-- celular -->
+      <g transform="translate(330 40) rotate(12)">
+        <rect x="0" y="0" width="64" height="118" rx="12" class="box-strong"/>
+        <rect x="6" y="14" width="52" height="90" rx="4" class="box"/>
+        <circle cx="32" cy="70" r="18" class="box-acc"/>
+        <circle cx="38" cy="62" r="8" class="acc-fill"/>
+        <rect x="14" y="24" width="20" height="5" rx="2.5" style="fill:var(--green)"/>
+      </g>
+      <!-- sombra -->
+      <ellipse cx="180" cy="290" rx="160" ry="12" fill="var(--ink)" opacity=".08"/>
+      <!-- chasis -->
+      <rect x="30" y="178" width="300" height="20" rx="8" style="fill:var(--acc)"/>
+      <rect x="30" y="178" width="300" height="20" rx="8" fill="none" stroke="var(--acc-ink)" stroke-width="1.5"/>
+      <!-- motores amarillos -->
+      <rect x="62" y="198" width="70" height="26" rx="4" style="fill:#f5c518"/>
+      <rect x="228" y="198" width="70" height="26" rx="4" style="fill:#f5c518"/>
+      <!-- batería -->
+      <rect x="54" y="140" width="120" height="34" rx="17" style="fill:#2f9e44"/>
+      <rect x="54" y="140" width="40" height="34" rx="17" style="fill:#237a35"/>
+      <text x="128" y="162" text-anchor="middle" class="t-ms" style="fill:#fff">18650 ×2</text>
+      <!-- placa ESP32 -->
+      <rect x="196" y="132" width="110" height="44" rx="5" style="fill:#1c2a44"/>
+      <rect x="250" y="138" width="44" height="32" rx="3" style="fill:#c9ced6"/>
+      <rect x="254" y="142" width="36" height="24" rx="2" style="fill:#9aa3ae"/>
+      <path d="M204 142h30M204 150h30M204 158h30M204 166h30" stroke="#5f7aa8" stroke-width="2"/>
+      <!-- ruedas -->
+      <g>
+        <circle cx="96" cy="240" r="46" fill="#22252b"/><circle cx="96" cy="240" r="46" fill="none" stroke="#3a3f48" stroke-width="8" stroke-dasharray="7 6"/>
+        <circle cx="96" cy="240" r="20" fill="#f5c518"/><circle cx="96" cy="240" r="6" fill="#22252b"/>
+      </g>
+      <g>
+        <circle cx="264" cy="240" r="46" fill="#22252b"/><circle cx="264" cy="240" r="46" fill="none" stroke="#3a3f48" stroke-width="8" stroke-dasharray="7 6"/>
+        <circle cx="264" cy="240" r="20" fill="#f5c518"/><circle cx="264" cy="240" r="6" fill="#22252b"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- =============================== RUTA =============================== -->
+<section class="sec" id="ruta">
+  <div class="eyebrow">01 · Hoja de ruta</div>
+  <h2>De robotito a robot groso, en 4 fases</h2>
+  <p class="lead">Arrancamos con algo simple que <b>anda</b>. Cada fase suma una capacidad nueva sobre la misma base, así no tirás nada de lo que compraste.</p>
+  <div class="grid c4" style="margin-top:1.4rem">
+    <div class="card phase now">
+      <span class="tag">Fase 1 · esta guía</span>
+      <h4>Robotito RC</h4>
+      <ul><li>4 ruedas, tracción en las 4</li><li>Control desde el celu por WiFi</li><li>Medición de batería y failsafe</li></ul>
+    </div>
+    <div class="card phase">
+      <span class="tag">Fase 2</span>
+      <h4>Sentidos</h4>
+      <ul><li>Sensor de distancia láser</li><li>Giroscopio: anda derecho</li><li>Frena solo ante obstáculos</li></ul>
+    </div>
+    <div class="card phase">
+      <span class="tag">Fase 3</span>
+      <h4>Ojos</h4>
+      <ul><li>Cámara con video en vivo</li><li>Manejo en primera persona (FPV)</li><li>Gamepad Bluetooth</li></ul>
+    </div>
+    <div class="card phase">
+      <span class="tag">Fase 4</span>
+      <h4>Cerebro grande</h4>
+      <ul><li>Raspberry Pi 5 + ROS 2</li><li>LiDAR: mapea tu casa</li><li>Navegación autónoma</li></ul>
+    </div>
+  </div>
+  <div class="callout acc">
+    <svg><use href="#i-tip"/></svg>
+    <div><b>Por qué estas decisiones de diseño</b>
+    <p>Usamos <b>dos drivers</b> (uno por cada rueda, 4 canales independientes) aunque para la fase 1 alcanzaría con uno: así en el futuro podés poner <b>ruedas mecanum</b> (que se mueven de costado) sin tocar la electrónica. Y usamos <b>MicroPython</b> porque es el mismo Python que vas a usar en la Raspberry Pi y en ROS 2.</p></div>
+  </div>
+</section>
+
+<!-- =============================== CEREBRO =============================== -->
+<section class="sec" id="cerebro">
+  <div class="eyebrow">02 · El cerebro</div>
+  <h2>¿Arduino, ESP32 o Raspberry Pi?</h2>
+  <p class="lead">Querías evitar Arduino si se podía. Se puede, y de hecho conviene: hoy hay placas más potentes, más baratas y con WiFi incorporado.</p>
+
+  <p>Primero, una distinción importante: hay <b>microcontroladores</b> (un chip que ejecuta un solo programa, arranca en milisegundos, consume poco y maneja pines directamente — Arduino, ESP32, Pico) y <b>computadoras de placa única</b> (una compu completa con Linux — Raspberry Pi 5). Para mover motores en tiempo real se usa un microcontrolador. La Raspberry entra en la fase 4, como “cerebro grande” que le da órdenes al microcontrolador.</p>
+
+  <div class="table-wrap">
+    <table class="compare">
+      <thead>
+        <tr><th></th><th>Arduino UNO R3</th><th>Arduino UNO R4 WiFi</th><th class="pick">ESP32‑S3 ⭐</th><th>Raspberry Pi Pico 2 W</th><th>Raspberry Pi 5</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tipo</td><td>Microcontrolador</td><td>Microcontrolador</td><td class="pick">Microcontrolador</td><td>Microcontrolador</td><td>Computadora (Linux)</td></tr>
+        <tr><td>Procesador</td><td>8 bits, 16 MHz</td><td>Cortex‑M4, 48 MHz</td><td class="pick">2 núcleos, 240 MHz</td><td>2 núcleos, 150 MHz</td><td>4 núcleos, 2.4 GHz</td></tr>
+        <tr><td>Memoria RAM</td><td>2 KB</td><td>32 KB</td><td class="pick">512 KB (+8 MB PSRAM)</td><td>520 KB</td><td>2–16 GB</td></tr>
+        <tr><td>WiFi / Bluetooth</td><td class="no">No</td><td class="yes">Sí</td><td class="pick yes">WiFi + BLE 5</td><td class="yes">WiFi + BLE 5.2</td><td class="yes">WiFi 5 + BT 5</td></tr>
+        <tr><td>Lenguajes</td><td>C++ (Arduino)</td><td>C++ (Arduino)</td><td class="pick">MicroPython, C, Rust, Arduino</td><td>MicroPython, C, Rust, Arduino</td><td>Python, C++, ROS 2, todo</td></tr>
+        <tr><td>Precio aprox.</td><td>USD 5–25</td><td>USD 25–30</td><td class="pick">USD 7–12</td><td>USD 7–9</td><td>USD 60–130</td></tr>
+        <tr><td>Para este robot</td><td class="no">Sin WiFi</td><td class="meh">Sirve, pero caro</td><td class="pick yes">Elegido</td><td class="yes">Buena alternativa</td><td class="meh">Fase 4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>La elección: ESP32‑S3 + MicroPython</h3>
+  <div class="grid c2">
+    <div class="card"><h4>Por qué el ESP32‑S3</h4><p>Tiene WiFi y Bluetooth integrados (no necesitás un receptor de radio), es rapidísimo para lo que cuesta, tiene más pines de los que vamos a usar y es el mismo chip que usan miles de productos comerciales. La placa <b>ESP32‑S3‑DevKitC‑1</b> (o sus clones) viene con USB‑C.</p></div>
+    <div class="card"><h4>Por qué MicroPython</h4><p>Es Python de verdad corriendo en el chip. No hay que compilar: cambiás una línea, guardás y listo. Tiene una consola interactiva (REPL) donde probás comandos en vivo, tipo <code>motor.set(0.5)</code>, y ves el resultado al instante. Ideal para aprender.</p></div>
+  </div>
+  <div class="callout">
+    <svg><use href="#i-info"/></svg>
+    <div><b>¿Y si algo se complica?</b><p>El mismo hardware se puede programar en C con <b>ESP‑IDF</b> (el entorno oficial de Espressif), en <b>Rust</b>, o con el <b>IDE de Arduino</b> como plan B. No hay que comprar nada distinto: solo cambia el software.</p></div>
+  </div>
+</section>
+
+<!-- =============================== CONCEPTOS =============================== -->
+<section class="sec" id="conceptos">
+  <div class="eyebrow">03 · Lo que necesitás saber</div>
+  <h2>Conceptos clave, sin vueltas</h2>
+  <p class="lead">No hace falta ser ingeniero. Con estas seis ideas entendés qué hace cada parte del robot y por qué se conecta así.</p>
+
+  <h3>1. Electricidad en dos minutos</h3>
+  <div class="grid c2">
+    <div class="card"><span class="k">Voltaje · V</span><p>La “presión” de la electricidad. Nuestra batería da <b>7.4 V</b> (8.4 V llena, 6.4 V vacía). El ESP32 trabaja a <b>3.3 V</b>.</p></div>
+    <div class="card"><span class="k">Corriente · A</span><p>El “caudal”. Un motor chico consume ~0.15 A andando libre y hasta ~1 A si lo trabás. Los cables y componentes tienen un límite de corriente.</p></div>
+    <div class="card"><span class="k">Capacidad · mAh</span><p>Cuánta energía guarda la batería. Dos celdas de 2500 mAh dan más de una hora de manejo tranquilo.</p></div>
+    <div class="card"><span class="k">GND · tierra común</span><p>El “cero” de referencia. <b>Todas las GND del robot van unidas</b>: batería, drivers, ESP32 y regulador. Si falta una, nada anda bien (la causa #1 de problemas).</p></div>
+  </div>
+  <div class="callout danger">
+    <svg><use href="#i-danger"/></svg>
+    <div><b>La regla de oro</b><p>Nunca unas el + y el − de la batería directamente (cortocircuito). Con baterías de litio eso puede generar fuego. Por eso el circuito lleva <b>fusible</b> y siempre conectás con el interruptor apagado.</p></div>
+  </div>
+
+  <h3>2. PWM: cómo se regula la velocidad</h3>
+  <p>Un pin del ESP32 solo puede estar en 0 V o 3.3 V: prendido o apagado. Para que un motor vaya “a medias”, lo prendemos y apagamos <b>20.000 veces por segundo</b>. El porcentaje de tiempo que está prendido se llama <b>ciclo de trabajo</b> (duty) y el motor “siente” el promedio. Movelo:</p>
+  <div class="card lab" id="pwm-lab">
+    <div>
+      <svg viewBox="0 0 400 130" id="pwm-svg" aria-label="Onda PWM">
+        <line x1="0" y1="110" x2="400" y2="110" class="muted-stroke" stroke-dasharray="3 4"/>
+        <line x1="0" y1="20" x2="400" y2="20" class="muted-stroke" stroke-dasharray="3 4" opacity=".5"/>
+        <text x="4" y="14" class="t-ms">ON</text><text x="4" y="126" class="t-ms">OFF</text>
+        <path id="pwm-wave" class="acc-stroke" d=""/>
+        <line id="pwm-avg" x1="0" x2="400" y1="65" y2="65" stroke="var(--blue)" stroke-width="2" stroke-dasharray="8 5"/>
+      </svg>
+      <div class="small muted" style="text-align:center">línea punteada azul = tensión promedio que “ve” el motor</div>
+    </div>
+    <div class="lab-controls">
+      <label for="pwm-range">Ciclo de trabajo <span id="pwm-pct">50%</span></label>
+      <input id="pwm-range" type="range" min="0" max="100" value="50">
+      <p class="readout"><span id="pwm-volts">3.7</span> V <small>promedio al motor (con batería de 7.4 V)</small></p>
+      <p class="small muted">Por eso en el código limitamos el PWM al 75%: los motores TT son de 3–6 V y la batería llena da 8.4 V.</p>
+    </div>
+  </div>
+
+  <h3>3. El driver de motores (puente H)</h3>
+  <p>El ESP32 maneja milésimas de ampere; un motor necesita casi un ampere. El <b>driver</b> es el músculo: recibe la orden del ESP32 y conecta la batería al motor. Por dentro tiene un <b>puente H</b>: cuatro “llaves” electrónicas. Cerrando un par u otro, la corriente cruza el motor en un sentido o en el otro, y así gira para adelante o para atrás.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 560 230" aria-label="Puente H: adelante y atrás">
+      <g id="h1">
+        <text x="140" y="18" text-anchor="middle" class="t-b">Adelante</text>
+        <line x1="40" y1="36" x2="240" y2="36" class="w w-bat"/><text x="248" y="40" class="t-ms">+</text>
+        <line x1="40" y1="200" x2="240" y2="200" class="w w-gnd"/><text x="248" y="204" class="t-ms">GND</text>
+        <!-- columna izq -->
+        <path d="M60 36v20M60 98v40M60 180v20" class="ink-stroke"/>
+        <line x1="60" y1="56" x2="60" y2="98" class="acc-stroke"/><text x="70" y="80" class="t-ms">S1 ✓</text>
+        <line x1="60" y1="138" x2="80" y2="174" class="ink-stroke"/><text x="70" y="166" class="t-ms" dx="16">S3</text>
+        <!-- columna der -->
+        <path d="M220 36v20M220 98v40M220 180v20" class="ink-stroke"/>
+        <line x1="220" y1="56" x2="200" y2="92" class="ink-stroke"/><text x="180" y="72" class="t-ms" text-anchor="end">S2</text>
+        <line x1="220" y1="138" x2="220" y2="180" class="acc-stroke"/><text x="210" y="166" class="t-ms" text-anchor="end">S4 ✓</text>
+        <!-- motor -->
+        <path d="M60 118h56M164 118h56" class="acc-stroke"/>
+        <circle cx="140" cy="118" r="24" class="box-acc"/><text x="140" y="123" text-anchor="middle" class="t-b">M</text>
+        <path d="M100 108l10 10-10 10" class="acc-stroke"/>
+        <path d="M60 36v20M220 180v20" class="acc-stroke"/>
+      </g>
+      <g transform="translate(290 0)">
+        <text x="140" y="18" text-anchor="middle" class="t-b">Atrás</text>
+        <line x1="40" y1="36" x2="240" y2="36" class="w w-bat"/><text x="248" y="40" class="t-ms">+</text>
+        <line x1="40" y1="200" x2="240" y2="200" class="w w-gnd"/><text x="248" y="204" class="t-ms">GND</text>
+        <path d="M60 36v20M60 98v40M60 180v20" class="ink-stroke"/>
+        <line x1="60" y1="56" x2="80" y2="92" class="ink-stroke"/><text x="86" y="72" class="t-ms">S1</text>
+        <line x1="60" y1="138" x2="60" y2="180" class="acc-stroke"/><text x="70" y="166" class="t-ms">S3 ✓</text>
+        <path d="M220 36v20M220 98v40M220 180v20" class="ink-stroke"/>
+        <line x1="220" y1="56" x2="220" y2="98" class="acc-stroke"/><text x="210" y="80" class="t-ms" text-anchor="end">S2 ✓</text>
+        <line x1="220" y1="138" x2="200" y2="174" class="ink-stroke"/><text x="196" y="166" class="t-ms" text-anchor="end">S4</text>
+        <path d="M60 118h56M164 118h56" class="acc-stroke"/>
+        <circle cx="140" cy="118" r="24" class="box-acc"/><text x="140" y="123" text-anchor="middle" class="t-b">M</text>
+        <path d="M180 108l-10 10 10 10" class="acc-stroke"/>
+        <path d="M220 36v20M60 180v20" class="acc-stroke"/>
+      </g>
+    </svg>
+    <figcaption>En naranja, el camino de la corriente. El driver TB6612FNG tiene dos puentes H completos: maneja dos motores.</figcaption>
+  </figure>
+  <div class="callout warn">
+    <svg><use href="#i-warn"/></svg>
+    <div><b>¿Por qué no el L298N que aparece en todos los tutoriales?</b><p>Es tecnología de los 90 (transistores bipolares): se “come” unos 2 V y los convierte en calor, por eso tiene ese disipador enorme. El <b>TB6612FNG</b> usa MOSFETs: pierde ~0.5 V, es del tamaño de una estampilla y no calienta. Más velocidad y más batería por el mismo precio.</p></div>
+  </div>
+
+  <h3>4. Cómo dobla un robot de 4 ruedas fijas</h3>
+  <p>Las ruedas no giran como las de un auto. El robot dobla como un tanque (<i>skid steering</i>): si las ruedas de la izquierda van más rápido que las de la derecha, dobla a la derecha. Si van en sentidos opuestos, gira en el lugar. El código convierte el joystick en velocidades así:</p>
+  <p class="formula">izquierda = y + x &nbsp;&nbsp;·&nbsp;&nbsp; derecha = y − x</p>
+  <p>donde <code>y</code> es el acelerador (adelante/atrás) y <code>x</code> el giro. Lo podés probar en el <a href="#simulador">simulador</a>.</p>
+
+  <h3>5. Baterías de litio y regulador de voltaje</h3>
+  <div class="grid c2">
+    <div class="card"><h4>Celdas 18650 en “2S”</h4><p>Una celda 18650 (18 mm × 65 mm) da 3.7 V nominales: 4.2 V llena, y nunca hay que bajarla de ~3.0 V. Dos en <b>serie</b> (2S) suman 7.4 V. Usamos celdas de <b>alta descarga</b> de marca (Samsung, Molicel, LG, Sony/Murata): una celda trucha que dice “9900 mAh” en realidad tiene 1/5 de eso.</p></div>
+    <div class="card"><h4>Regulador “buck”</h4><p>El ESP32 necesita 5 V (internamente baja a 3.3 V). Un <b>convertidor buck</b> baja los 7.4 V a 5 V con ~90% de eficiencia (un regulador común quemaría la diferencia en calor). Se ajusta con un tornillito y un multímetro — <b>siempre antes</b> de conectarlo.</p></div>
+  </div>
+  <div class="callout">
+    <svg><use href="#i-info"/></svg>
+    <div><b>¿Y una pila de 9 V o pilas AA comunes?</b><p>La de 9 V no entrega la corriente que piden cuatro motores: el robot se arrastra y la pila dura minutos. Las AA alcalinas caen de tensión bajo carga. Si preferís evitar el litio, la alternativa segura son <b>6 pilas AA recargables NiMH</b> (7.2 V): más pesadas, pero funcionan con este mismo circuito.</p></div>
+  </div>
+
+  <h3>6. WiFi y WebSocket: cómo le habla el celu al robot</h3>
+  <p>El ESP32 crea su propia red WiFi llamada <b>Robotito</b>. Te conectás con el celu, abrís <code>192.168.4.1</code> en el navegador y el robot te manda una página web: el control. Esa página abre un <b>WebSocket</b> (un canal permanente, en los dos sentidos) y envía la posición del joystick <b>20 veces por segundo</b>. El robot responde con el voltaje de la batería.</p>
+  <p>Si el robot deja de recibir órdenes por medio segundo (se cortó el WiFi, se bloqueó el celu), frena solo. Eso se llama <b>failsafe</b> y es obligatorio en cualquier vehículo a control remoto.</p>
+</section>
+
+<!-- =============================== ARQUITECTURA =============================== -->
+<section class="sec" id="arquitectura">
+  <div class="eyebrow">04 · Visión general</div>
+  <h2>Cómo funciona el robot, de punta a punta</h2>
+  <p class="lead">Dos caminos separados: el de la <b>energía</b> (batería → motores y electrónica) y el de las <b>órdenes</b> (celular → ESP32 → drivers → motores).</p>
+  <figure class="figure">
+    <svg viewBox="0 0 900 300" aria-label="Diagrama de bloques del robot">
+      <!-- celular -->
+      <rect x="20" y="40" width="150" height="90" rx="14" class="box-blue"/>
+      <text x="95" y="76" text-anchor="middle" class="t-b">Celular</text>
+      <text x="95" y="96" text-anchor="middle" class="t-s">navegador web</text>
+      <text x="95" y="112" text-anchor="middle" class="t-s">joystick táctil</text>
+      <!-- wifi -->
+      <path d="M170 85h110" class="w w-dash"/>
+      <text x="225" y="74" text-anchor="middle" class="t-m">WiFi</text>
+      <text x="225" y="104" text-anchor="middle" class="t-ms">WebSocket 20/s</text>
+      <!-- esp32 -->
+      <rect x="280" y="30" width="190" height="110" rx="14" class="box-acc"/>
+      <text x="375" y="66" text-anchor="middle" class="t-b">ESP32‑S3</text>
+      <text x="375" y="86" text-anchor="middle" class="t-s">MicroPython</text>
+      <text x="375" y="102" text-anchor="middle" class="t-s">servidor web · mezcla · failsafe</text>
+      <text x="375" y="122" text-anchor="middle" class="t-ms">3.3 V lógica</text>
+      <!-- señales -->
+      <path d="M470 70h80" class="w w-pwm"/><path d="M470 100h80" class="w w-dir"/>
+      <text x="510" y="62" text-anchor="middle" class="t-ms">PWM</text><text x="510" y="118" text-anchor="middle" class="t-ms">dirección</text>
+      <!-- drivers -->
+      <rect x="550" y="30" width="150" height="110" rx="14" class="box"/>
+      <text x="625" y="70" text-anchor="middle" class="t-b">2 × TB6612</text>
+      <text x="625" y="90" text-anchor="middle" class="t-s">drivers (puentes H)</text>
+      <text x="625" y="106" text-anchor="middle" class="t-s">4 canales</text>
+      <!-- motores -->
+      <path d="M700 60h50M700 80h50M700 100h50M700 120h50" class="w w-mot"/>
+      <g>
+        <circle cx="775" cy="50" r="17" class="box-yellow"/><text x="775" y="55" text-anchor="middle" class="t">M</text>
+        <circle cx="830" cy="50" r="17" class="box-yellow"/><text x="830" y="55" text-anchor="middle" class="t">M</text>
+        <circle cx="775" cy="118" r="17" class="box-yellow"/><text x="775" y="123" text-anchor="middle" class="t">M</text>
+        <circle cx="830" cy="118" r="17" class="box-yellow"/><text x="830" y="123" text-anchor="middle" class="t">M</text>
+        <text x="802" y="89" text-anchor="middle" class="t-s">4 motores TT</text>
+      </g>
+      <!-- energia -->
+      <rect x="280" y="200" width="190" height="80" rx="14" class="box-green"/>
+      <text x="375" y="232" text-anchor="middle" class="t-b">Batería 2S</text>
+      <text x="375" y="252" text-anchor="middle" class="t-s">2 × 18650 · 7.4 V</text>
+      <text x="375" y="268" text-anchor="middle" class="t-ms">fusible + interruptor</text>
+      <!-- bat -> drivers -->
+      <path d="M470 240h155v-100" class="w w-bat"/>
+      <text x="636" y="190" class="t-ms">7.4 V a motores</text>
+      <!-- bat -> buck -> esp -->
+      <rect x="120" y="205" width="110" height="70" rx="12" class="box"/>
+      <text x="175" y="236" text-anchor="middle" class="t-b">Buck</text>
+      <text x="175" y="256" text-anchor="middle" class="t-ms">7.4 → 5 V</text>
+      <path d="M280 240h-50" class="w w-bat"/>
+      <path d="M175 205v-40h150v-25" class="w w-5v"/>
+      <text x="200" y="158" class="t-ms">5 V</text>
+      <!-- medicion bat -->
+      <path d="M425 200v-60" class="w w-dash"/>
+      <text x="432" y="178" class="t-ms">medición batería</text>
+    </svg>
+    <figcaption>Las líneas de color son cables; la línea gris punteada a la izquierda es inalámbrica.</figcaption>
+  </figure>
+</section>
+
+<!-- =============================== MATERIALES =============================== -->
+<section class="sec" id="materiales">
+  <div class="eyebrow">05 · Lista de compras</div>
+  <h2>Materiales</h2>
+  <p class="lead">Todo lo necesario para la fase 1. Marcá lo que ya conseguiste: queda guardado en este navegador.</p>
+  <div class="callout acc">
+    <svg><use href="#i-info"/></svg>
+    <div><b>Lista preliminar</b><p>Los modelos están definidos, pero los precios son estimados en dólares. En la próxima etapa la investigamos en detalle: marcas confiables, dónde comprar (proveedores locales, MercadoLibre, AliExpress) y precios actualizados.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table id="tabla-materiales">
+      <thead><tr><th class="check-cell"></th><th>Componente</th><th>Cant.</th><th>Para qué</th><th>USD aprox.</th></tr></thead>
+      <tbody>
+        <tr class="group-row"><td colspan="5">Cerebro, músculos y cuerpo</td></tr>
+        <tr data-id="esp32"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>ESP32‑S3‑DevKitC‑1</b> (N16R8 o N8R2)<span class="sub">O un clon compatible con USB‑C (ej. “YD‑ESP32‑S3”). Que diga <i>S3</i>.</span></td><td>1</td><td>El cerebro: WiFi, servidor web, control</td><td class="nowrap">7–12</td></tr>
+        <tr data-id="tb6612"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Driver TB6612FNG</b> (módulo)<span class="sub">Comprá uno de repuesto. Evitá el L298N.</span></td><td>2</td><td>Manejan los motores: uno por lado</td><td class="nowrap">2–4 c/u</td></tr>
+        <tr data-id="chasis"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Kit chasis 4WD</b> con 4 motores TT 1:48 y 4 ruedas<span class="sub">El clásico de acrílico de dos pisos. Que traiga los motores amarillos.</span></td><td>1</td><td>El cuerpo y las ruedas</td><td class="nowrap">12–20</td></tr>
+
+        <tr class="group-row"><td colspan="5">Energía</td></tr>
+        <tr data-id="celdas"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Celdas 18650 de alta descarga</b><span class="sub">De marca: Samsung 25R/30Q, Molicel P28A, LG HG2 o similar. Planas (sin “botón”).</span></td><td>2</td><td>La batería: 7.4 V en serie</td><td class="nowrap">4–8 c/u</td></tr>
+        <tr data-id="portapilas"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Portapilas 2×18650 en serie</b> con cables<span class="sub">Verificá que diga “serie” / salida 7.4 V.</span></td><td>1</td><td>Sostiene y conecta las celdas</td><td class="nowrap">1–2</td></tr>
+        <tr data-id="cargador"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cargador inteligente de 18650</b><span class="sub">XTAR, Nitecore, Liitokala o similar. Las celdas se sacan para cargar.</span></td><td>1</td><td>Cargar las celdas de forma segura</td><td class="nowrap">8–20</td></tr>
+        <tr data-id="buck"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Convertidor buck ajustable</b> (MP1584EN o Mini‑360)<span class="sub">Vienen de a varios: guardá repuestos.</span></td><td>1</td><td>Baja 7.4 V → 5 V para el ESP32</td><td class="nowrap">1–2</td></tr>
+        <tr data-id="diodo"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Diodo Schottky 1N5819</b> (o SS34)</td><td>2</td><td>Protege si conectás USB y batería a la vez</td><td class="nowrap">&lt; 1</td></tr>
+        <tr data-id="interruptor"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Interruptor</b> de palanca o basculante (≥ 3 A)</td><td>1</td><td>Prender y apagar el robot</td><td class="nowrap">1</td></tr>
+        <tr data-id="fusible"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Portafusible + fusibles 5 A</b><span class="sub">Tipo “mini blade” de auto o de vidrio 5×20 mm. Comprá varios.</span></td><td>1</td><td>Corta si hay un cortocircuito</td><td class="nowrap">1–2</td></tr>
+
+        <tr class="group-row"><td colspan="5">Conexiones y componentes chicos</td></tr>
+        <tr data-id="protoboard"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Protoboard 400 puntos</b><span class="sub">Con autoadhesivo atrás. Las chicas entran en el chasis.</span></td><td>2</td><td>Conectar sin soldar</td><td class="nowrap">2–4</td></tr>
+        <tr data-id="dupont"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Kit de cables Dupont</b> (macho‑macho, macho‑hembra, hembra‑hembra)</td><td>1</td><td>Todas las señales</td><td class="nowrap">3</td></tr>
+        <tr data-id="cable"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cable siliconado 20–22 AWG</b> rojo y negro<span class="sub">1 metro de cada uno alcanza. El siliconado es flexible y no se derrite al soldar.</span></td><td>2 m</td><td>Motores y alimentación</td><td class="nowrap">2–3</td></tr>
+        <tr data-id="cap100n"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Capacitores cerámicos 100 nF</b> (código “104”)</td><td>6</td><td>Filtran el ruido de los motores</td><td class="nowrap">&lt; 1</td></tr>
+        <tr data-id="cap470"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Capacitores electrolíticos 470 µF, 16 V o más</b></td><td>2</td><td>Estabilizan la alimentación de los drivers</td><td class="nowrap">&lt; 1</td></tr>
+        <tr data-id="resist"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Resistencias 100 kΩ y 33 kΩ</b><span class="sub">O un kit surtido (útil para siempre).</span></td><td>1 + 1</td><td>Medir el voltaje de la batería</td><td class="nowrap">&lt; 1</td></tr>
+        <tr data-id="usb"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cable USB‑C de datos</b><span class="sub">Ojo: muchos cables solo cargan y no transmiten datos.</span></td><td>1</td><td>Programar el ESP32</td><td class="nowrap">2</td></tr>
+        <tr data-id="varios"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Varios</b>: termocontraíble, precintos, cinta doble faz o velcro</td><td>—</td><td>Prolijidad y que nada se suelte</td><td class="nowrap">3</td></tr>
+        <tr class="total-row"><td></td><td colspan="3">Total estimado del robot (sin herramientas)</td><td class="nowrap">≈ 55–95</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- =============================== HERRAMIENTAS =============================== -->
+<section class="sec" id="herramientas">
+  <div class="eyebrow">06 · El taller</div>
+  <h2>Herramientas</h2>
+  <p class="lead">Se compran una vez y te sirven para todos los robots que vengan.</p>
+  <div class="grid c3">
+    <div class="card"><span class="k">Imprescindible</span><h4>Soldador con temperatura regulable</h4><p class="small">Un <b>Pinecil</b> (USB‑C, calienta en segundos, ~USD 30) o una estación básica regulable. Evitá los lápices de 30 W sin control. 320–350 °C para empezar.</p></div>
+    <div class="card"><span class="k">Imprescindible</span><h4>Multímetro digital</h4><p class="small">Para ajustar el regulador, medir la batería y encontrar fallas. Uno básico de USD 10–25 alcanza.</p></div>
+    <div class="card"><span class="k">Imprescindible</span><h4>Estaño 0.8 mm con flux</h4><p class="small">El 63/37 o 60/40 es el más fácil para aprender. El “sin plomo” funde más caliente. Lavate las manos después de soldar.</p></div>
+    <div class="card"><span class="k">Imprescindible</span><h4>Pelacables y alicate de corte</h4><p class="small">Un pelacables automático te ahorra mucha paciencia.</p></div>
+    <div class="card"><span class="k">Imprescindible</span><h4>Destornilladores chicos</h4><p class="small">Phillips y plano. El kit del chasis trae tornillos M3.</p></div>
+    <div class="card"><span class="k">Recomendado</span><h4>Pistola de silicona caliente</h4><p class="small">Para fijar cables y reforzar las soldaduras de los motores.</p></div>
+    <div class="card"><span class="k">Recomendado</span><h4>Tercera mano / soporte</h4><p class="small">Sostiene las piezas mientras soldás.</p></div>
+    <div class="card"><span class="k">Recomendado</span><h4>Malla desoldante</h4><p class="small">Para corregir errores de soldadura.</p></div>
+    <div class="card"><span class="k">Seguridad</span><h4>Anteojos de protección</h4><p class="small">El estaño salpica y los cables cortados saltan. Ventilá el lugar.</p></div>
+  </div>
+</section>
+
+<!-- =============================== PASOS =============================== -->
+<section class="sec" id="pasos">
+  <div class="eyebrow">07 · Manos a la obra</div>
+  <h2>Paso a paso</h2>
+  <p class="lead">Once pasos, en orden. Cada uno termina con algo que podés verificar antes de seguir. Marcalos a medida que avances.</p>
+
+  <!-- PASO 0 -->
+  <article class="step" data-step="0">
+    <div class="step-head"><div class="step-num">0</div><h3>Preparar la compu</h3><span class="time">≈ 20 min</span></div>
+    <ol>
+      <li>Instalá <a href="https://thonny.org" target="_blank" rel="noopener"><b>Thonny</b></a>: es un editor para MicroPython que trae consola, explorador de archivos del robot e instalador del firmware. Todo en uno.</li>
+      <li>Bajá el código de esta guía: <a data-repo-link data-path="/archive/refs/heads/main.zip" href="#">Descargar ZIP</a>. Descomprimilo: lo que va al robot está en la carpeta <code>firmware</code>.</li>
+      <li>Conectá la placa ESP32‑S3 con el cable USB‑C. Si tiene dos conectores, usá el que dice <b>UART</b> o <b>COM</b>.</li>
+      <li>En Windows abrí el <b>Administrador de dispositivos</b> → <i>Puertos (COM y LPT)</i>. Tiene que aparecer un puerto nuevo (ej. <code>COM5</code>). Si no aparece, probá otro cable (los que solo cargan no sirven) o instalá el driver del chip USB de tu placa (CP210x o CH340/CH343, figura impreso en el chip al lado del USB).</li>
+    </ol>
+    <div class="callout tip"><svg><use href="#i-tip"/></svg><div><b>Alternativa sin instalar nada</b><p><a href="https://viper-ide.org" target="_blank" rel="noopener">Viper IDE</a> es un editor de MicroPython que corre en el navegador (Chrome o Edge) y se conecta al USB directamente. Sirve para editar y subir archivos.</p></div></div>
+    <p class="small muted"><b>Verificación:</b> ves el puerto COM de la placa.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 1 -->
+  <article class="step" data-step="1">
+    <div class="step-head"><div class="step-num">1</div><h3>Instalar MicroPython en el ESP32‑S3</h3><span class="time">≈ 15 min</span></div>
+    <ol>
+      <li>En Thonny: <b>Herramientas → Opciones → Intérprete</b>. Elegí <b>MicroPython (ESP32)</b> y el puerto de tu placa.</li>
+      <li>Hacé clic en <b>“Instalar o actualizar MicroPython (esptool)”</b>.</li>
+      <li>Familia <b>ESP32‑S3</b>, variante <b>Espressif · ESP32‑S3</b> (la genérica). Si tu placa dice <b>N8R8</b> o <b>N16R8</b> (memoria PSRAM “octal”), elegí la variante que menciona <b>Octal SPIRAM</b>. Versión: la última estable (1.29 al escribir esta guía). <b>Instalar</b>.</li>
+      <li>Si no la detecta, poné la placa en modo descarga: mantené apretado <kbd>BOOT</kbd>, apretá y soltá <kbd>RST</kbd>, y soltá <kbd>BOOT</kbd>. Probá de nuevo.</li>
+      <li>Cerrá la ventana. En la consola de abajo (<i>Shell</i>) tiene que aparecer <code>&gt;&gt;&gt;</code>. Escribí esto y Enter:</li>
+    </ol>
+<pre><code class="lang-py">print("hola, soy Robotito")
+import machine
+machine.freq()      # velocidad del procesador: 160000000 o 240000000</code></pre>
+    <p>Ahora prendé el LED de colores de la placa (si tu placa es v1.1, usá el pin <code>38</code> en lugar de <code>48</code>):</p>
+<pre><code class="lang-py">import neopixel
+led = neopixel.NeoPixel(machine.Pin(48), 1)
+led[0] = (0, 0, 40)   # (rojo, verde, azul) de 0 a 255
+led.write()</code></pre>
+    <details class="faq"><summary>Alternativa: instalar desde la terminal con esptool</summary><div class="body">
+      <p>Bajá el archivo <code>.bin</code> de <a href="https://micropython.org/download/ESP32_GENERIC_S3/" target="_blank" rel="noopener">micropython.org/download/ESP32_GENERIC_S3</a> y, con Python instalado:</p>
+<pre><code>pip install esptool
+esptool --chip esp32s3 --port COM5 erase_flash
+esptool --chip esp32s3 --port COM5 --baud 460800 write_flash 0 ESP32_GENERIC_S3-xxxx.bin</code></pre>
+      <p>También existe un flasheador que corre en el navegador: <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener">esptool‑js</a> de Espressif (dirección <code>0x0</code>).</p>
+    </div></details>
+    <p class="small muted"><b>Verificación:</b> el LED se prende azul y la consola responde.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 2 -->
+  <article class="step" data-step="2">
+    <div class="step-head"><div class="step-num">2</div><h3>Armar el chasis y preparar los motores</h3><span class="time">≈ 1–2 h</span></div>
+    <ol>
+      <li>Sacá el papel protector del acrílico (con agua tibia sale más fácil).</li>
+      <li><b>Soldá dos cables</b> (rojo y negro, ~20 cm) a cada motor. Truco: primero poné un poco de estaño en el terminal y en la punta del cable (“estañar”), después juntalos y tocá con el soldador 2 segundos.</li>
+      <li><b>Soldá un capacitor cerámico de 100 nF</b> entre los dos terminales de cada motor. No tiene polaridad. Reduce el ruido eléctrico que, si no, puede reiniciar el ESP32 en plena carrera.</li>
+      <li>Montá los motores con los soportes del kit. Poné <b>todos los cables rojos del mismo lado</b> (hacia adelante, por ejemplo): así es más fácil que giren todos igual.</li>
+      <li>Poné una gota de silicona caliente sobre cada soldadura: la vibración termina cortando los cables si no.</li>
+      <li>Pasá los cables hacia arriba por los agujeros del chasis y <b>etiquetá cada par</b> con cinta de papel: <code>DI</code>, <code>TI</code>, <code>DD</code>, <code>TD</code> (delantero/trasero, izquierdo/derecho). Colocá las ruedas.</li>
+    </ol>
+    <p class="small muted"><b>Verificación:</b> si tocás los dos cables de un motor con la batería (un instante), la rueda gira.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 3 -->
+  <article class="step" data-step="3">
+    <div class="step-head"><div class="step-num">3</div><h3>Sistema de energía</h3><span class="time">≈ 1 h · el paso más importante</span></div>
+    <p>El orden es: <b>batería (+) → fusible → interruptor → “BAT+”</b>. Todo lo que diga BAT+ en esta guía es el cable rojo <i>después</i> del interruptor.</p>
+    <ol>
+      <li><b>Sin celdas puestas</b>, soldá el portafusible al cable rojo del portapilas y después el interruptor. Aislá cada unión con termocontraíble.</li>
+      <li>Poné las celdas respetando la polaridad del portapilas. Prendé el interruptor y medí con el multímetro (modo <b>V⎓</b>, escala 20 V) entre BAT+ y el cable negro: tiene que dar entre <b>7.4 y 8.4 V</b>. Apagá.</li>
+      <li>Conectá BAT+ y GND a la entrada del buck (<code>IN+</code> e <code>IN−</code>). Prendé y medí la salida (<code>OUT+</code> / <code>OUT−</code>). Girá el tornillito del preset hasta leer <b>5.2 V</b>. Puede necesitar muchas vueltas.</li>
+      <li>Soldá el <b>diodo Schottky</b> a la salida: la punta sin franja (ánodo) al <code>OUT+</code>; la punta con <b>franja</b> (cátodo) es tu nueva salida de 5 V hacia el ESP32. Medí después del diodo: ≈ <b>4.9–5.0 V</b>.</li>
+      <li>Apagá. Todavía no conectes nada al ESP32.</li>
+    </ol>
+    <figure class="figure">
+      <svg viewBox="0 0 900 360" aria-label="Diagrama de energía">
+        <!-- bateria -->
+        <text x="95" y="104" text-anchor="middle" class="t-b">Batería 2S</text>
+        <rect x="20" y="118" width="150" height="92" rx="10" class="box-strong"/>
+        <rect x="32" y="132" width="126" height="28" rx="14" class="box-green"/><text x="95" y="151" text-anchor="middle" class="t-ms">18650 · 3.7 V</text>
+        <rect x="32" y="168" width="126" height="28" rx="14" class="box-green"/><text x="95" y="187" text-anchor="middle" class="t-ms">18650 · 3.7 V</text>
+        <text x="95" y="230" text-anchor="middle" class="t-s">7.4 V (6.4 – 8.4)</text>
+        <text x="178" y="134" class="t-m t-acc">+</text><text x="178" y="206" class="t-m">−</text>
+        <!-- + -> fusible -> switch -->
+        <path d="M170 140h50" class="w w-bat"/>
+        <rect x="220" y="129" width="50" height="22" rx="6" class="box-strong"/><path d="M228 140h34" class="ink-stroke"/>
+        <text x="245" y="118" text-anchor="middle" class="t-s">Fusible 5 A</text>
+        <path d="M270 140h50" class="w w-bat"/>
+        <circle cx="322" cy="140" r="4" class="ink-fill"/><circle cx="362" cy="140" r="4" class="ink-fill"/>
+        <line x1="322" y1="140" x2="358" y2="122" class="ink-stroke"/>
+        <text x="342" y="110" text-anchor="middle" class="t-s">Interruptor</text>
+        <path d="M362 140h108" class="w w-bat"/>
+        <circle cx="420" cy="140" r="5" class="dot-bat"/>
+        <text x="400" y="160" text-anchor="end" class="t-m t-acc">BAT+</text>
+        <!-- a drivers -->
+        <path d="M420 140v-95h140" class="w w-bat"/>
+        <rect x="560" y="18" width="300" height="56" rx="10" class="box"/>
+        <text x="710" y="42" text-anchor="middle" class="t-b">2 × TB6612FNG</text>
+        <text x="710" y="62" text-anchor="middle" class="t-ms">VM ← BAT+ (motores) · VCC ← 3V3 (lógica)</text>
+        <!-- buck -->
+        <rect x="470" y="110" width="120" height="92" rx="10" class="box-strong"/>
+        <text x="530" y="150" text-anchor="middle" class="t-b">Buck</text>
+        <text x="530" y="168" text-anchor="middle" class="t-ms">ajustado a 5.2 V</text>
+        <text x="476" y="134" class="t-ms">IN+</text><text x="476" y="196" class="t-ms">IN−</text>
+        <text x="584" y="134" text-anchor="end" class="t-ms">OUT+</text><text x="584" y="196" text-anchor="end" class="t-ms">OUT−</text>
+        <!-- diodo -->
+        <path d="M590 140h36" class="w w-5v"/>
+        <path d="M626 128v24l22-12z" class="ink-fill"/><path d="M650 127v26" class="ink-stroke" stroke-width="3"/>
+        <text x="640" y="118" text-anchor="middle" class="t-s">Schottky</text>
+        <path d="M650 140h50" class="w w-5v"/>
+        <text x="675" y="132" text-anchor="middle" class="t-ms">≈5 V</text>
+        <!-- ESP32 -->
+        <rect x="700" y="100" width="160" height="130" rx="10" class="box-acc"/>
+        <text x="790" y="150" text-anchor="middle" class="t-b">ESP32‑S3</text>
+        <text x="708" y="144" class="t-m">5V</text>
+        <text x="708" y="189" class="t-m">GND</text>
+        <text x="708" y="221" class="t-m">GPIO1</text>
+        <text x="814" y="118" class="t-m">3V3</text>
+        <path d="M830 100v-26" class="w w-3v3"/>
+        <!-- divisor -->
+        <path d="M420 140v92" class="w w-bat"/>
+        <rect x="410" y="232" width="20" height="36" rx="3" class="box-strong"/><text x="440" y="255" class="t-ms">100 kΩ</text>
+        <path d="M420 268v14" class="w w-gnd" style="stroke:var(--wire-dir)"/>
+        <circle cx="420" cy="282" r="4.5" style="fill:var(--wire-dir)"/>
+        <path d="M420 282h46" class="w w-dir"/>
+        <rect x="466" y="271" width="132" height="22" rx="11" class="box-blue"/><text x="532" y="286" text-anchor="middle" class="t-ms">a GPIO1 del ESP32</text>
+        <rect x="410" y="290" width="20" height="30" rx="3" class="box-strong"/><text x="440" y="310" class="t-ms">33 kΩ</text>
+        <path d="M420 320v20" class="w w-gnd"/>
+        <path d="M700 216h-20" class="w w-dir"/><rect x="608" y="205" width="72" height="22" rx="11" class="box-blue"/><text x="644" y="220" text-anchor="middle" class="t-ms">divisor</text>
+        <!-- GND -->
+        <path d="M170 196h20v144" class="w w-gnd"/>
+        <path d="M470 196h-20v144" class="w w-gnd"/>
+        <path d="M590 196h20v144" class="w w-gnd"/>
+        <path d="M700 185h-14v155" class="w w-gnd"/>
+        <path d="M860 46h24v294" class="w w-gnd"/>
+        <path d="M190 340h694" class="w w-gnd"/>
+        <circle cx="420" cy="340" r="4" class="dot-gnd"/><circle cx="450" cy="340" r="4" class="dot-gnd"/><circle cx="610" cy="340" r="4" class="dot-gnd"/><circle cx="686" cy="340" r="4" class="dot-gnd"/>
+        <text x="300" y="332" text-anchor="middle" class="t-m">GND común (todas unidas)</text>
+      </svg>
+      <figcaption>Energía. Rojo/rosa: BAT+ · naranja: 5 V · amarillo: 3.3 V · negro/gris: GND · azul: medición.</figcaption>
+    </figure>
+    <div class="callout danger"><svg><use href="#i-danger"/></svg><div><b>Ajustá el buck ANTES de conectarlo al ESP32</b><p>Muchos vienen de fábrica entregando 12 V o más. Conectado sin ajustar, quema la placa en un segundo.</p></div></div>
+    <div class="callout"><svg><use href="#i-info"/></svg><div><b>¿Para qué el diodo?</b><p>Para que puedas tener la placa enchufada a la compu por USB <i>y</i> el robot prendido al mismo tiempo, sin que las dos fuentes de 5 V “se peleen”. Sin diodo, la regla es: nunca USB y batería a la vez.</p></div></div>
+    <p class="small muted"><b>Verificación:</b> BAT+ mide 7.4–8.4 V y la salida del diodo ≈ 5 V.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 4 -->
+  <article class="step" data-step="4">
+    <div class="step-head"><div class="step-num">4</div><h3>Montar el ESP32 y los drivers</h3><span class="time">≈ 1–2 h</span></div>
+    <ol>
+      <li>Si los TB6612 vienen con los pines sueltos, soldalos (parte larga hacia abajo). Pinchalos en una protoboard, uno a cada lado de la canaleta central.</li>
+      <li>Pinchá el ESP32‑S3 en la otra protoboard. Si es muy ancha y no deja agujeros libres, ponela “a caballo” entre dos protoboards o usá cables hembra directo a sus pines.</li>
+      <li>Pegá las protoboards al chasis con su autoadhesivo, dejando lugar para el portapilas.</li>
+      <li><b>Primero las GND</b>: uní la GND del ESP32, las dos GND de cada driver y la GND de la batería/buck.</li>
+      <li>Después la alimentación lógica: <code>3V3</code> del ESP32 → <code>VCC</code> de los dos drivers. Y BAT+ → <code>VM</code> de los dos drivers.</li>
+      <li>Ahora las 13 señales, siguiendo la <a href="#conexiones">tabla de conexiones</a>. Usá un color por tipo (ej. violeta para PWM) y andá tachando.</li>
+      <li>Motores: delantero izq. → <code>AO1/AO2</code> y trasero izq. → <code>BO1/BO2</code> del driver IZQ; lo mismo del lado derecho. Rojo del motor a <code>xO1</code>.</li>
+      <li>Poné un <b>capacitor de 470 µF</b> entre <code>VM</code> y <code>GND</code> de cada driver. <b>Tiene polaridad</b>: la franja marca el negativo, que va a GND.</li>
+      <li>Conectá la salida de 5 V (después del diodo) al pin <code>5V</code> del ESP32.</li>
+    </ol>
+    <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Revisá todo dos veces con el robot apagado</b><p>Con el multímetro en modo continuidad (el que pita), verificá que todas las GND estén unidas y que BAT+ <b>no</b> tenga continuidad con GND.</p></div></div>
+    <p class="small muted"><b>Verificación:</b> tabla de conexiones completa y tachada.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 5 -->
+  <article class="step" data-step="5">
+    <div class="step-head"><div class="step-num">5</div><h3>Medidor de batería</h3><span class="time">≈ 15 min</span></div>
+    <p>El ESP32 solo puede medir hasta ~3.1 V, y la batería llega a 8.4 V. Con dos resistencias armamos un <b>divisor</b> que la reduce a un cuarto:</p>
+<pre><code>BAT+ ──[ 100 kΩ ]──┬──[ 33 kΩ ]── GND
+                   │
+                 GPIO1   (8.4 V → 2.08 V)</code></pre>
+    <ol>
+      <li>Pinchá las dos resistencias en serie en la protoboard. El punto donde se unen va a <code>GPIO1</code>.</li>
+      <li>El extremo de la de 100 kΩ va a BAT+ (después del interruptor, así no descarga la batería con el robot apagado). El de la de 33 kΩ, a GND.</li>
+      <li>Opcional: un capacitor de 100 nF entre GPIO1 y GND estabiliza la lectura.</li>
+    </ol>
+    <p class="small muted"><b>Verificación:</b> con el robot prendido, GPIO1 mide ≈ 1/4 de lo que mide la batería.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 6 -->
+  <article class="step" data-step="6">
+    <div class="step-head"><div class="step-num">6</div><h3>Primer encendido</h3><span class="time">≈ 10 min</span></div>
+    <p>Antes de prender, chequeá:</p>
+    <ul>
+      <li>☐ La salida del buck está ajustada (medida) y pasa por el diodo.</li>
+      <li>☐ No hay cables pelados tocándose ni restos de estaño sueltos.</li>
+      <li>☐ Todas las GND están unidas.</li>
+      <li>☐ El robot está <b>apoyado sobre una caja</b>, con las ruedas en el aire.</li>
+    </ul>
+    <p>Prendé el interruptor. Se tiene que encender el LED rojo de alimentación de la placa. <b>Tocá los chips con el dedo</b>: nada debería estar caliente. Si algo calienta, huele raro o hace humo: <b>apagá ya</b> y revisá.</p>
+    <p class="small muted"><b>Verificación:</b> el ESP32 prende alimentado solo por la batería.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 7 -->
+  <article class="step" data-step="7">
+    <div class="step-head"><div class="step-num">7</div><h3>Subir el código al robot</h3><span class="time">≈ 15 min</span></div>
+    <ol>
+      <li>En Thonny: <b>Ver → Archivos</b>. Arriba ves tu compu; abajo, el ESP32 (<i>MicroPython device</i>).</li>
+      <li>Arriba, navegá hasta la carpeta <code>firmware</code> que descomprimiste.</li>
+      <li>Seleccioná <b>todo</b> lo que hay adentro (los archivos <code>.py</code> y las carpetas <code>lib</code> y <code>www</code>), clic derecho → <b>Subir a /</b>.</li>
+      <li>Abajo, en el ESP32, tiene que quedar: <code>main.py</code>, <code>config.py</code>, <code>robot.py</code>, <code>motores.py</code>, <code>bateria.py</code>, <code>wifi.py</code>, <code>prueba_motores.py</code>, <code>lib/microdot/…</code> y <code>www/index.html</code>.</li>
+      <li>Abrí <code>config.py</code> <b>desde el ESP32</b> y cambiá la clave del WiFi (<code>AP_PASSWORD</code>). Guardá con <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+    </ol>
+    <div class="callout"><svg><use href="#i-info"/></svg><div><b>main.py arranca solo</b><p>Cada vez que el ESP32 se prende ejecuta <code>main.py</code>. Para frenarlo y recuperar la consola, apretá el botón rojo <b>Stop</b> de Thonny (o <kbd>Ctrl</kbd>+<kbd>C</kbd> en la consola).</p></div></div>
+    <details class="faq"><summary>Alternativa: subir con mpremote desde la terminal</summary><div class="body">
+<pre><code>pip install mpremote
+cd firmware
+mpremote cp -r lib www :
+mpremote cp config.py main.py robot.py motores.py bateria.py wifi.py prueba_motores.py :
+mpremote reset</code></pre>
+    </div></details>
+    <p class="small muted"><b>Verificación:</b> los archivos aparecen en el ESP32.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 8 -->
+  <article class="step" data-step="8">
+    <div class="step-head"><div class="step-num">8</div><h3>Probar los motores uno por uno</h3><span class="time">≈ 20 min</span></div>
+    <ol>
+      <li>Robot <b>con las ruedas en el aire</b>, interruptor prendido, USB conectado. Apretá <b>Stop</b> en Thonny para frenar <code>main.py</code>.</li>
+      <li>Abrí <code>prueba_motores.py</code> (desde el ESP32) y ejecutalo con <b>▶</b>.</li>
+      <li>Cada rueda gira 1 segundo adelante y 1 atrás, en este orden: delantera izq., trasera izq., delantera der., trasera der. La consola te dice cuál debería moverse.</li>
+      <li>Si una rueda gira <b>al revés</b>: en <code>config.py</code> cambiá su <code>False</code> por <code>True</code>. No hace falta tocar cables.</li>
+      <li>Si se mueve <b>la rueda equivocada</b>: tenés cables cruzados. Revisá la tabla de conexiones.</li>
+      <li>Repetí hasta que las cuatro giren hacia adelante cuando la consola dice “ADELANTE”.</li>
+    </ol>
+    <p class="small muted"><b>Verificación:</b> las 4 ruedas giran en el sentido correcto.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 9 -->
+  <article class="step" data-step="9">
+    <div class="step-head"><div class="step-num">9</div><h3>¡A manejar!</h3><span class="time">≈ todo el tiempo que quieras</span></div>
+    <ol>
+      <li>Desenchufá el USB. Apagá y prendé el robot. El LED de colores se pone <b style="color:var(--blue)">azul</b>: esperando conexión.</li>
+      <li>En el celu, WiFi → red <b>Robotito</b> → la clave que pusiste.</li>
+      <li>El celu va a avisar “esta red no tiene internet”: elegí <b>mantener la conexión</b>. Si la página no carga, desactivá los datos móviles un momento.</li>
+      <li>Abrí el navegador y entrá a <code>http://192.168.4.1</code>. Aparece el control y el LED se pone <b style="color:var(--green)">verde</b>.</li>
+      <li>Arrastrá el joystick. Empezá con la velocidad al 40–50% hasta agarrarle la mano.</li>
+    </ol>
+    <div class="callout tip"><svg><use href="#i-tip"/></svg><div><b>Truco</b><p>Con el control abierto, usá “Agregar a la pantalla de inicio” del navegador: queda como una app. Y desde una compu podés manejar con <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o las flechas.</p></div></div>
+    <p class="small muted"><b>Verificación:</b> el robot anda, dobla y frena cuando soltás el joystick.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+
+  <!-- PASO 10 -->
+  <article class="step" data-step="10">
+    <div class="step-head"><div class="step-num">10</div><h3>Ajuste fino y prolijidad</h3><span class="time">≈ 30 min</span></div>
+    <p>Todo se ajusta en <code>config.py</code>, sin tocar el resto del código:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Parámetro</th><th>Qué hace</th><th>Si…</th></tr></thead>
+      <tbody>
+        <tr><td class="pin">MAX_SPEED</td><td>Velocidad tope (0–1). Default 0.75.</td><td>Querés más velocidad: subilo con cuidado (los motores calientan).</td></tr>
+        <tr><td class="pin">MIN_DUTY</td><td>Fuerza mínima para que arranque.</td><td>Al mover apenas el joystick los motores zumban pero no giran: subilo.</td></tr>
+        <tr><td class="pin">TRIM</td><td>Compensa diferencias entre motores.</td><td>Tira para la derecha: probá <code>0.05</code>. Para la izquierda: <code>-0.05</code>.</td></tr>
+        <tr><td class="pin">DEADZONE</td><td>Zona muerta del joystick.</td><td>El robot se mueve solo estando quieto: subila.</td></tr>
+        <tr><td class="pin">FAILSAFE_MS</td><td>Tiempo sin órdenes antes de frenar.</td><td>Frena a los tirones con WiFi malo: probá 800.</td></tr>
+        <tr><td class="pin">WIFI_MODE</td><td><code>"AP"</code> o <code>"STA"</code>.</td><td>Querés que use la WiFi de tu casa: <code>"STA"</code> y completá nombre y clave.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Para terminar: ordená los cables con precintos, fijá el portapilas con velcro y asegurate de que nada roce las ruedas.</p>
+    <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
+  </article>
+</section>
+
+<!-- =============================== CONEXIONES =============================== -->
+<section class="sec" id="conexiones">
+  <div class="eyebrow">08 · Referencia</div>
+  <h2>Conexiones</h2>
+  <p class="lead">El mapa completo de cables entre el ESP32‑S3 y los drivers. Los números de GPIO están impresos al lado de cada pin de la placa; el orden físico puede cambiar entre modelos, guiate por el número.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 920 480" aria-label="Diagrama de conexiones de señales">
+      <!-- ESP32 -->
+      <rect x="100" y="30" width="190" height="430" rx="12" class="box-acc"/>
+      <text x="116" y="58" class="t-b">ESP32‑S3</text>
+      <text x="116" y="76" class="t-s">DevKitC‑1</text>
+      <rect x="122" y="200" width="80" height="100" rx="6" class="box-strong"/>
+      <path d="M132 214h20l-6 8h12l-6 8h14" class="muted-stroke"/>
+      <text x="162" y="270" text-anchor="middle" class="t-ms">módulo</text>
+      <text x="162" y="284" text-anchor="middle" class="t-ms">S3</text>
+      <!-- pines izquierda (energia) -->
+      <g>
+        <path d="M100 340h-20" class="w w-5v"/><text x="108" y="344" class="t-m">5V</text>
+        <text x="74" y="344" text-anchor="end" class="t-ms">← 5 V diodo</text>
+        <path d="M100 370h-20" class="w w-3v3"/><text x="108" y="374" class="t-m">3V3</text>
+        <text x="74" y="374" text-anchor="end" class="t-ms">→ VCC ×2</text>
+        <path d="M100 400h-20" class="w w-gnd"/><text x="108" y="404" class="t-m">GND</text>
+        <text x="74" y="404" text-anchor="end" class="t-ms">GND común</text>
+        <path d="M100 430h-20" class="w w-dir"/><text x="108" y="434" class="t-m">GPIO1</text>
+        <text x="74" y="434" text-anchor="end" class="t-ms">← divisor</text>
+      </g>
+      <!-- etiquetas pines derecha -->
+      <g class="t-m" text-anchor="end">
+        <text x="282" y="64">GPIO4</text><text x="282" y="86">GPIO6</text><text x="282" y="108">GPIO5</text><text x="282" y="130">GPIO12</text>
+        <text x="282" y="152">GPIO15</text><text x="282" y="174">GPIO16</text><text x="282" y="196">GPIO7</text><text x="282" y="218">GND</text>
+        <text x="282" y="284">GPIO17</text><text x="282" y="306">GPIO8</text><text x="282" y="328">GPIO18</text>
+        <text x="282" y="372">GPIO10</text><text x="282" y="394">GPIO11</text><text x="282" y="416">GPIO9</text><text x="282" y="438">GND</text>
+      </g>
+      <!-- cables driver IZQ -->
+      <path d="M290 60h180" class="w w-pwm"/>
+      <path d="M290 82h180" class="w w-dir"/>
+      <path d="M290 104h180" class="w w-dir"/>
+      <path d="M290 126h180" class="w w-stby"/>
+      <path d="M290 148h180" class="w w-dir"/>
+      <path d="M290 170h180" class="w w-dir"/>
+      <path d="M290 192h180" class="w w-pwm"/>
+      <path d="M290 214h180" class="w w-gnd"/>
+      <!-- cables driver DER -->
+      <path d="M290 280h180" class="w w-pwm"/>
+      <path d="M290 302h180" class="w w-dir"/>
+      <path d="M290 324h180" class="w w-dir"/>
+      <path d="M370 126v220h100" class="w w-stby"/>
+      <circle cx="370" cy="126" r="4.5" class="dot-stby"/>
+      <path d="M290 368h180" class="w w-dir"/>
+      <path d="M290 390h180" class="w w-dir"/>
+      <path d="M290 412h180" class="w w-pwm"/>
+      <path d="M290 434h180" class="w w-gnd"/>
+      <!-- Driver IZQ -->
+      <rect x="470" y="40" width="160" height="194" rx="10" class="box-strong"/>
+      <g class="t-ms" style="fill:var(--ink)">
+        <text x="478" y="64">PWMA</text><text x="478" y="86">AIN2</text><text x="478" y="108">AIN1</text><text x="478" y="130">STBY</text>
+        <text x="478" y="152">BIN1</text><text x="478" y="174">BIN2</text><text x="478" y="196">PWMB</text><text x="478" y="218">GND</text>
+      </g>
+      <g class="t-ms" style="fill:var(--ink)" text-anchor="end">
+        <text x="622" y="64">VM</text><text x="622" y="86">VCC</text><text x="622" y="108">GND</text><text x="622" y="130">AO1</text>
+        <text x="622" y="152">AO2</text><text x="622" y="174">BO2</text><text x="622" y="196">BO1</text><text x="622" y="218">GND</text>
+      </g>
+      <text x="553" y="137" text-anchor="middle" class="t-b" transform="rotate(-90 553 137)">DRIVER IZQ</text>
+      <!-- Driver DER -->
+      <rect x="470" y="260" width="160" height="194" rx="10" class="box-strong"/>
+      <g class="t-ms" style="fill:var(--ink)">
+        <text x="478" y="284">PWMA</text><text x="478" y="306">AIN2</text><text x="478" y="328">AIN1</text><text x="478" y="350">STBY</text>
+        <text x="478" y="372">BIN1</text><text x="478" y="394">BIN2</text><text x="478" y="416">PWMB</text><text x="478" y="438">GND</text>
+      </g>
+      <g class="t-ms" style="fill:var(--ink)" text-anchor="end">
+        <text x="622" y="284">VM</text><text x="622" y="306">VCC</text><text x="622" y="328">GND</text><text x="622" y="350">AO1</text>
+        <text x="622" y="372">AO2</text><text x="622" y="394">BO2</text><text x="622" y="416">BO1</text><text x="622" y="438">GND</text>
+      </g>
+      <text x="553" y="357" text-anchor="middle" class="t-b" transform="rotate(-90 553 357)">DRIVER DER</text>
+      <!-- tags de energia drivers -->
+      <g>
+        <path d="M630 60h24" class="w w-bat"/><text x="660" y="64" class="t-ms" style="fill:var(--wire-bat)">BAT+</text>
+        <path d="M630 82h24" class="w w-3v3"/><text x="660" y="86" class="t-ms">3V3</text>
+        <path d="M630 104h24" class="w w-gnd"/><text x="660" y="108" class="t-ms">GND</text>
+        <path d="M630 214h24" class="w w-gnd"/><text x="660" y="218" class="t-ms">GND</text>
+        <path d="M630 280h24" class="w w-bat"/><text x="660" y="284" class="t-ms" style="fill:var(--wire-bat)">BAT+</text>
+        <path d="M630 302h24" class="w w-3v3"/><text x="660" y="306" class="t-ms">3V3</text>
+        <path d="M630 324h24" class="w w-gnd"/><text x="660" y="328" class="t-ms">GND</text>
+        <path d="M630 434h24" class="w w-gnd"/><text x="660" y="438" class="t-ms">GND</text>
+      </g>
+      <!-- motores -->
+      <path d="M630 126h140M630 148h140" class="w w-mot"/>
+      <circle cx="785" cy="137" r="19" class="box-yellow"/><text x="785" y="142" text-anchor="middle" class="t">M</text>
+      <text x="812" y="141" class="t-s">Delantero izq.</text>
+      <path d="M630 170h140M630 192h140" class="w w-mot"/>
+      <circle cx="785" cy="181" r="19" class="box-yellow"/><text x="785" y="186" text-anchor="middle" class="t">M</text>
+      <text x="812" y="185" class="t-s">Trasero izq.</text>
+      <path d="M630 346h140M630 368h140" class="w w-mot"/>
+      <circle cx="785" cy="357" r="19" class="box-yellow"/><text x="785" y="362" text-anchor="middle" class="t">M</text>
+      <text x="812" y="361" class="t-s">Delantero der.</text>
+      <path d="M630 390h140M630 412h140" class="w w-mot"/>
+      <circle cx="785" cy="401" r="19" class="box-yellow"/><text x="785" y="406" text-anchor="middle" class="t">M</text>
+      <text x="812" y="405" class="t-s">Trasero der.</text>
+    </svg>
+    <div class="legend">
+      <span><i class="wire" style="background:var(--wire-pwm)"></i>PWM (velocidad)</span>
+      <span><i class="wire" style="background:var(--wire-dir)"></i>Dirección / medición</span>
+      <span><i class="wire" style="background:var(--wire-stby)"></i>STBY (habilitar)</span>
+      <span><i class="wire" style="background:var(--wire-bat)"></i>BAT+ 7.4 V</span>
+      <span><i class="wire" style="background:var(--wire-3v3)"></i>3.3 V</span>
+      <span><i class="wire" style="background:var(--wire-5v)"></i>5 V</span>
+      <span><i class="wire" style="background:var(--wire-gnd)"></i>GND</span>
+      <span><i class="wire" style="background:var(--wire-mot)"></i>Motor</span>
+    </div>
+    <figcaption>Diagrama esquemático: muestra qué va con qué, no la posición física de los pines. El cable verde de GPIO12 llega a los STBY de los dos drivers.</figcaption>
+  </figure>
+
+  <h3>Tabla de conexiones</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ESP32‑S3</th><th>Va a</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr class="group-row"><td colspan="3">Driver IZQ (motores del lado izquierdo)</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-pwm)"></i>GPIO4</td><td class="pin">PWMA</td><td>Velocidad · delantero izq.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO5</td><td class="pin">AIN1</td><td>Dirección · delantero izq.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO6</td><td class="pin">AIN2</td><td>Dirección · delantero izq.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-pwm)"></i>GPIO7</td><td class="pin">PWMB</td><td>Velocidad · trasero izq.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO15</td><td class="pin">BIN1</td><td>Dirección · trasero izq.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO16</td><td class="pin">BIN2</td><td>Dirección · trasero izq.</td></tr>
+        <tr class="group-row"><td colspan="3">Driver DER (motores del lado derecho)</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-pwm)"></i>GPIO17</td><td class="pin">PWMA</td><td>Velocidad · delantero der.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO18</td><td class="pin">AIN1</td><td>Dirección · delantero der.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO8</td><td class="pin">AIN2</td><td>Dirección · delantero der.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-pwm)"></i>GPIO9</td><td class="pin">PWMB</td><td>Velocidad · trasero der.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO10</td><td class="pin">BIN1</td><td>Dirección · trasero der.</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO11</td><td class="pin">BIN2</td><td>Dirección · trasero der.</td></tr>
+        <tr class="group-row"><td colspan="3">Compartidos y energía</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-stby)"></i>GPIO12</td><td class="pin">STBY (los dos)</td><td>Habilita los drivers</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-3v3)"></i>3V3</td><td class="pin">VCC (los dos)</td><td>Alimentación lógica de los drivers</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-gnd)"></i>GND</td><td class="pin">GND (todas)</td><td>Drivers, buck y batería (−)</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-5v)"></i>5V</td><td class="pin">← salida del diodo</td><td>Alimentación del ESP32 desde el buck</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-dir)"></i>GPIO1</td><td class="pin">← divisor 100k/33k</td><td>Medición de batería</td></tr>
+        <tr><td class="pin"><i class="wire" style="background:var(--wire-bat)"></i>—</td><td class="pin">VM (los dos) ← BAT+</td><td>Potencia para los motores (7.4 V)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Pines del ESP32‑S3 que NO hay que usar</b>
+    <p><code>GPIO0</code>, <code>3</code>, <code>45</code>, <code>46</code> (definen cómo arranca la placa) · <code>19</code>, <code>20</code> (USB) · <code>26</code> a <code>37</code> (memoria flash y PSRAM) · <code>43</code>, <code>44</code> (consola serie). Además, los pines <code>11</code> a <code>20</code> no pueden <i>medir</i> voltaje con el WiFi prendido: por eso la batería va en <code>GPIO1</code>.</p></div></div>
+</section>
+
+<!-- =============================== CÓDIGO =============================== -->
+<section class="sec" id="codigo">
+  <div class="eyebrow">09 · Software</div>
+  <h2>El código, archivo por archivo</h2>
+  <p class="lead">Seis archivos cortos de Python, cada uno con una sola responsabilidad. Todos están comentados en castellano. Lo único que vas a querer tocar al principio es <code>config.py</code>.</p>
+  <div class="grid c3">
+    <div class="card"><span class="k">main.py</span><p class="small">Arranca todo: WiFi, servidor web, WebSocket, failsafe y vigilancia de batería. Corre tareas en paralelo con <code>asyncio</code>.</p></div>
+    <div class="card"><span class="k">robot.py</span><p class="small">Convierte el joystick en velocidad de cada lado (la mezcla “y ± x”), con zona muerta y límites.</p></div>
+    <div class="card"><span class="k">motores.py</span><p class="small">Habla con el TB6612: pines de dirección + PWM a 20 kHz. Avanzar, retroceder, frenar.</p></div>
+    <div class="card"><span class="k">bateria.py</span><p class="small">Lee el divisor con el ADC calibrado de fábrica y filtra el ruido.</p></div>
+    <div class="card"><span class="k">wifi.py</span><p class="small">Crea la red “Robotito” o se conecta a la de tu casa.</p></div>
+    <div class="card"><span class="k">www/index.html</span><p class="small">El control que se abre en el celu: joystick, velocidad, batería y STOP.</p></div>
+  </div>
+  <div class="code-viewer" id="code-viewer">
+    <div class="code-tabs" role="tablist"></div>
+    <div class="code-desc"></div>
+    <pre><code class="lang-py">Cargando…</code></pre>
+  </div>
+  <p class="small muted">Usa la librería <a href="https://github.com/miguelgrinberg/microdot" target="_blank" rel="noopener">Microdot</a> (licencia MIT) para el servidor web y los WebSockets; ya viene incluida en <code>firmware/lib</code>.</p>
+</section>
+
+<!-- =============================== SIMULADOR =============================== -->
+<section class="sec" id="simulador">
+  <div class="eyebrow">10 · Probalo acá</div>
+  <h2>Simulador de manejo</h2>
+  <p class="lead">El mismo cálculo que hace el robot, en tu pantalla. Mové el joystick (o usá <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>) y mirá cuánto gira cada lado.</p>
+  <div class="card sim">
+    <div class="sim-side">
+      <div class="joy" id="sim-joy"><div class="knob"></div></div>
+      <div class="motor-bars">
+        <div class="mbar"><div class="track"><i class="fill" id="sim-l"></i></div>IZQ<span class="val" id="sim-lv">0.00</span></div>
+        <div class="mbar"><div class="track"><i class="fill" id="sim-r"></i></div>DER<span class="val" id="sim-rv">0.00</span></div>
+      </div>
+    </div>
+    <canvas id="arena" width="960" height="600" aria-label="Arena del simulador"></canvas>
+  </div>
+  <p class="small muted">Probá: joystick todo a la derecha sin acelerar → gira en el lugar. Arriba y un poco a la derecha → curva abierta.</p>
+</section>
+
+<!-- =============================== PROBLEMAS =============================== -->
+<section class="sec" id="problemas">
+  <div class="eyebrow">11 · Cuando algo no anda</div>
+  <h2>Solución de problemas</h2>
+  <p class="lead">Los problemas más comunes, ordenados de más a menos frecuentes.</p>
+
+  <details class="faq"><summary>El ESP32 se reinicia cuando los motores aceleran</summary><div class="body">
+    <p>Es ruido eléctrico o una caída de tensión (“brownout”). En orden:</p>
+    <ul><li>¿Pusiste los capacitores de 100 nF en cada motor y los de 470 µF en cada driver?</li><li>¿Están todas las GND unidas, con cables cortos?</li><li>¿La batería está cargada? Con celdas truchas o gastadas la tensión se desploma.</li><li>Alejá los cables de los motores de los del ESP32.</li></ul>
+  </div></details>
+
+  <details class="faq"><summary>No aparece el puerto COM / Thonny no encuentra la placa</summary><div class="body">
+    <ul><li>Probá otro cable: muchos USB‑C solo cargan.</li><li>Si la placa tiene dos USB‑C, probá el otro.</li><li>Instalá el driver del chip USB (CP210x o CH340/CH343).</li><li>Modo descarga: mantené <kbd>BOOT</kbd>, tocá <kbd>RST</kbd>, soltá <kbd>BOOT</kbd>.</li></ul>
+  </div></details>
+
+  <details class="faq"><summary>No aparece la red “Robotito”</summary><div class="body">
+    <ul><li>¿Subiste <code>main.py</code> y está en la raíz del ESP32?</li><li>Conectá por USB y mirá la consola de Thonny: si hay un error, ahí dice cuál (ej. <code>ImportError: no module named 'microdot'</code> = falta la carpeta <code>lib</code>).</li><li>La clave debe tener <b>al menos 8 caracteres</b>.</li></ul>
+  </div></details>
+
+  <details class="faq"><summary>Me conecto a la red pero la página no carga</summary><div class="body">
+    <ul><li>Escribí <code>http://192.168.4.1</code> completo (con <b>http</b>, no https).</li><li>Desactivá los datos móviles: algunos celus mandan todo por 4G si la WiFi “no tiene internet”.</li><li>Si usás modo <code>"STA"</code>, la IP la asigna tu router: la ves en la consola de Thonny al arrancar.</li></ul>
+  </div></details>
+
+  <details class="faq"><summary>Un motor no gira</summary><div class="body">
+    <ul><li>Ejecutá <code>prueba_motores.py</code> para aislar cuál es.</li><li>Medí <code>STBY</code>: tiene que tener 3.3 V. Medí <code>VM</code>: tiene que tener la tensión de la batería.</li><li>Revisá las soldaduras del motor (tironeá suave del cable).</li><li>Intercambiá el motor con otro canal: si el problema sigue al motor, es el motor; si se queda en el canal, es el cableado o el driver.</li></ul>
+  </div></details>
+
+  <details class="faq"><summary>Una rueda gira al revés</summary><div class="body"><p>En <code>config.py</code>, cambiá el <code>False</code> de ese motor por <code>True</code>. O invertí los dos cables del motor en el driver.</p></div></details>
+
+  <details class="faq"><summary>El robot tira para un lado</summary><div class="body"><p>Es normal: los motores TT baratos no son idénticos. Usá <code>TRIM</code> en <code>config.py</code> (empezá con ±0.05). En la fase 2, con giroscopio, se corrige solo.</p></div></details>
+
+  <details class="faq"><summary>A baja velocidad los motores zumban pero no giran</summary><div class="body"><p>Subí <code>MIN_DUTY</code> de a 0.03 hasta que arranque apenas movés el joystick.</p></div></details>
+
+  <details class="faq"><summary>Dice “Batería agotada: motores bloqueados”</summary><div class="body"><p>Cargá las celdas y reiniciá el robot. Si estás seguro de que están cargadas, medí la batería con el multímetro y compará con lo que muestra el control; si difiere, ajustá <code>BATTERY_DIVIDER</code> (resistencias con tolerancia).</p></div></details>
+
+  <details class="faq"><summary>El control responde con retraso</summary><div class="body"><ul><li>Acercate: la antena de la placa es chica.</li><li>Cerrá otras apps que usen la red en el celu.</li><li>Paredes y metal atenúan mucho la señal de 2.4 GHz.</li></ul></div></details>
+</section>
+
+<!-- =============================== SEGURIDAD =============================== -->
+<section class="sec" id="seguridad">
+  <div class="eyebrow">12 · En serio</div>
+  <h2>Seguridad con baterías de litio</h2>
+  <p class="lead">Las 18650 son seguras si las tratás bien, y peligrosas si no. Cinco reglas:</p>
+  <div class="grid c2">
+    <div class="card"><h4>1 · Nunca en cortocircuito</h4><p class="small">Ni con un cable, ni con monedas en el bolsillo. Por eso el fusible. Guardalas con tapa o en una caja plástica.</p></div>
+    <div class="card"><h4>2 · Cargá con cargador de litio</h4><p class="small">Siempre con un cargador para Li‑ion, sobre una superficie que no se prenda fuego y sin dejarlas solas durante horas.</p></div>
+    <div class="card"><h4>3 · No las vacíes del todo</h4><p class="small">Por debajo de 3.0 V por celda se dañan. El firmware bloquea los motores a 3.2 V por celda (6.4 V en total).</p></div>
+    <div class="card"><h4>4 · Celda golpeada = celda descartada</h4><p class="small">Si está abollada, hinchada, caliente sin razón o con el plástico roto, no la uses. Llevala a un punto de reciclaje de pilas.</p></div>
+    <div class="card"><h4>5 · Nunca sueldes sobre la celda</h4><p class="small">Soldá siempre al portapilas o a los cables. El calor del soldador daña la celda por dentro.</p></div>
+    <div class="card"><h4>Si una batería humea</h4><p class="small">Si podés hacerlo sin riesgo, desconectala y llevala afuera, lejos de cosas inflamables. Alejate y ventilá. No la toques hasta que se enfríe por completo.</p></div>
+  </div>
+</section>
+
+<!-- =============================== SIGUIENTE =============================== -->
+<section class="sec" id="siguiente">
+  <div class="eyebrow">13 · Lo que viene</div>
+  <h2>Qué sigue: hacia algo más groso</h2>
+  <p class="lead">Cuando Robotito ande, cada una de estas mejoras se suma sobre lo que ya tenés.</p>
+  <div class="grid c2">
+    <div class="card phase"><span class="tag">Fase 2 · sentidos</span><h4>Que no choque y ande derecho</h4><ul>
+      <li><b>VL53L1X</b>: sensor de distancia láser (ToF), hasta 4 m → frena solo antes de chocar.</li>
+      <li><b>IMU</b> (BNO085 o similar): giroscopio → control PID para ir derecho.</li>
+      <li>Motores con <b>encoder</b> → sabe cuánto avanzó (odometría).</li>
+      <li><b>Ruedas mecanum</b> → se mueve de costado (ya tenés los 4 canales).</li>
+    </ul></div>
+    <div class="card phase"><span class="tag">Fase 3 · ojos</span><h4>Video en vivo y control físico</h4><ul>
+      <li>Placa <b>ESP32‑S3 con cámara</b> → video en el celu, manejo FPV.</li>
+      <li>Gamepad de consola por Bluetooth con <b>Bluepad32</b>.</li>
+      <li>Batería LiPo 2S con BMS y motores metálicos más potentes.</li>
+    </ul></div>
+    <div class="card phase"><span class="tag">Fase 4 · cerebro grande</span><h4>Autonomía real</h4><ul>
+      <li><b>Raspberry Pi 5</b> arriba del robot, con Linux.</li>
+      <li><b>ROS 2</b>: el estándar de la robótica profesional.</li>
+      <li><b>micro‑ROS</b> en el ESP32: los motores quedan como un nodo de ROS.</li>
+      <li><b>LiDAR</b> 360° → mapea la casa (SLAM) y navega solo (Nav2).</li>
+    </ul></div>
+    <div class="card phase"><span class="tag">Siempre</span><h4>Mejoras de calidad</h4><ul>
+      <li>Pasar de protoboard a <b>placa perforada soldada</b> (o diseñar tu PCB).</li>
+      <li>Imprimir en 3D soportes y carcasa.</li>
+      <li>Actualizar el firmware por WiFi (OTA).</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- =============================== GLOSARIO =============================== -->
+<section class="sec" id="glosario">
+  <div class="eyebrow">14 · Diccionario</div>
+  <h2>Glosario</h2>
+  <dl class="gloss">
+    <dt>2S</dt><dd>Dos celdas en serie. 2 × 3.7 V = 7.4 V.</dd>
+    <dt>ADC</dt><dd>Conversor analógico‑digital: convierte un voltaje en un número. Lo usamos para medir la batería.</dd>
+    <dt>AP / STA</dt><dd>Access Point (el robot crea su red) / Station (el robot se une a una red existente).</dd>
+    <dt>AWG</dt><dd>Grosor de cable. Número más chico = cable más grueso.</dd>
+    <dt>Buck</dt><dd>Convertidor que baja el voltaje con alta eficiencia.</dd>
+    <dt>Driver</dt><dd>Circuito que recibe órdenes débiles y entrega la potencia que necesitan los motores.</dd>
+    <dt>Duty cycle</dt><dd>Porcentaje del tiempo que una señal PWM está encendida.</dd>
+    <dt>Failsafe</dt><dd>Comportamiento seguro ante una falla. Acá: si no llegan órdenes, frena.</dd>
+    <dt>Firmware</dt><dd>El programa que corre dentro del microcontrolador.</dd>
+    <dt>GND</dt><dd>Tierra: el 0 V de referencia. Todas unidas.</dd>
+    <dt>GPIO</dt><dd>Pin de propósito general: se puede usar como entrada o salida.</dd>
+    <dt>MicroPython</dt><dd>Versión de Python optimizada para microcontroladores.</dd>
+    <dt>PSRAM</dt><dd>Memoria RAM extra externa al chip (la “R8” en N16R8).</dd>
+    <dt>Puente H</dt><dd>Cuatro llaves alrededor de un motor que permiten invertir su sentido.</dd>
+    <dt>PWM</dt><dd>Modulación por ancho de pulso: prender y apagar rápido para regular potencia.</dd>
+    <dt>REPL</dt><dd>La consola interactiva de MicroPython (<code>&gt;&gt;&gt;</code>): escribís y se ejecuta al instante.</dd>
+    <dt>Schottky</dt><dd>Diodo que deja pasar la corriente en un solo sentido, perdiendo muy poco voltaje.</dd>
+    <dt>Skid steer</dt><dd>Doblar haciendo girar un lado más rápido que el otro, como un tanque.</dd>
+    <dt>STBY</dt><dd>Standby: pin que habilita o apaga el driver.</dd>
+    <dt>VM / VCC</dt><dd>En el driver: VM es la potencia de los motores; VCC, la alimentación de su lógica.</dd>
+    <dt>WebSocket</dt><dd>Conexión permanente y bidireccional entre una página web y un servidor.</dd>
+  </dl>
+</section>
+
+<footer class="foot">
+  <hr>
+  <p><b>Robotito</b> · guía de armado, fase 1. El código del robot está en la carpeta <a data-repo-link data-path="/tree/main/firmware" href="#">firmware</a> del repositorio. Microdot © Miguel Grinberg, licencia MIT.</p>
+  <p>Los precios son estimados y pueden cambiar. Trabajá con cuidado: la electrónica con baterías de litio requiere atención.</p>
+</footer>
+
+  </main>
+</div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1115">
+<title>Robotito · Control</title>
+<style>
+  :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --txt:#e8eaf0; --dim:#8a91a0;
+          --acc:#ff7a1a; --ok:#36d399; --warn:#fbbd23; --bad:#f87272; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--txt);
+    font:15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior:none; user-select:none; -webkit-user-select:none; }
+  body { display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 16px;
+    border-bottom:1px solid var(--line); background:var(--panel); }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--bad); flex:none; }
+  .dot.on { background:var(--ok); box-shadow:0 0 8px var(--ok); }
+  #estado { font-weight:600; flex:1; }
+  .bat { display:flex; align-items:center; gap:8px; font-variant-numeric:tabular-nums; }
+  .bat-bar { width:44px; height:16px; border:2px solid var(--dim); border-radius:4px; padding:1px; position:relative; }
+  .bat-bar::after { content:""; position:absolute; right:-6px; top:3px; width:3px; height:6px; background:var(--dim); border-radius:0 2px 2px 0; }
+  .bat-fill { height:100%; width:0; background:var(--ok); border-radius:2px; transition:width .5s; }
+  main { flex:1; display:flex; align-items:center; justify-content:center; gap:28px; padding:16px; flex-wrap:wrap; }
+  #pad { width:min(78vw, 62vh, 340px); aspect-ratio:1; border-radius:50%; position:relative; touch-action:none;
+    background:radial-gradient(circle, #1d212a 0 55%, #161920 56% 100%); border:2px solid var(--line); }
+  #pad::before, #pad::after { content:""; position:absolute; background:var(--line); }
+  #pad::before { left:50%; top:10%; bottom:10%; width:1px; }
+  #pad::after { top:50%; left:10%; right:10%; height:1px; }
+  #knob { position:absolute; width:34%; aspect-ratio:1; left:33%; top:33%; border-radius:50%; z-index:1;
+    background:radial-gradient(circle at 35% 30%, #ffa45c, var(--acc) 60%, #c4520a); box-shadow:0 6px 18px #0008; }
+  .lado { display:flex; flex-direction:column; gap:18px; min-width:220px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  label { color:var(--dim); font-size:13px; display:flex; justify-content:space-between; }
+  input[type=range] { width:100%; accent-color:var(--acc); margin-top:8px; }
+  .motores { display:flex; gap:14px; justify-content:center; height:110px; }
+  .m { width:38px; background:#11141a; border-radius:8px; position:relative; overflow:hidden; border:1px solid var(--line); }
+  .m i { position:absolute; left:0; right:0; background:var(--acc); }
+  .m span { position:absolute; bottom:-22px; width:100%; text-align:center; color:var(--dim); font-size:12px; }
+  .m::after { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--dim); }
+  #stop { background:var(--bad); color:#fff; border:0; border-radius:14px; padding:16px; font-size:18px; font-weight:700; letter-spacing:.06em; }
+  #stop:active { transform:scale(.97); }
+  #aviso { display:none; background:var(--bad); color:#fff; text-align:center; padding:8px; font-weight:600; }
+  #aviso.warn { background:var(--warn); color:#111; }
+  .tip { color:var(--dim); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="dot" id="dot"></div>
+  <div id="estado">Conectando…</div>
+  <div class="bat"><span id="vbat">-- V</span><div class="bat-bar"><div class="bat-fill" id="fill"></div></div></div>
+</header>
+<div id="aviso"></div>
+<main>
+  <div id="pad"><div id="knob"></div></div>
+  <div class="lado">
+    <div class="card">
+      <label>Velocidad máxima <b id="vel-txt">70%</b></label>
+      <input id="vel" type="range" min="20" max="100" value="70">
+    </div>
+    <div class="card">
+      <div class="motores" style="margin-bottom:22px">
+        <div class="m"><i id="mi"></i><span>IZQ</span></div>
+        <div class="m"><i id="md"></i><span>DER</span></div>
+      </div>
+    </div>
+    <button id="stop">STOP</button>
+    <div class="tip">En la compu también podés usar W A S D o las flechas</div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let ws, x = 0, y = 0, teclas = {};
+
+// ---------- Conexión WebSocket con reconexión automática ----------
+function conectar() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => { $("dot").classList.add("on"); $("estado").textContent = "Conectado"; };
+  ws.onclose = () => {
+    $("dot").classList.remove("on"); $("estado").textContent = "Sin conexión… reintentando";
+    setTimeout(conectar, 1000);
+  };
+  ws.onmessage = ev => {
+    const d = JSON.parse(ev.data);
+    mostrarBateria(d.bat, d.baja, d.bloq);
+    barra($("mi"), d.izq); barra($("md"), d.der);
+  };
+}
+
+function mostrarBateria(v, baja, bloq) {
+  const sinBat = v < 3;
+  $("vbat").textContent = sinBat ? "USB" : v.toFixed(2) + " V";
+  const pct = sinBat ? 0 : Math.max(0, Math.min(1, (v - 6.4) / (8.4 - 6.4)));
+  $("fill").style.width = (pct * 100) + "%";
+  $("fill").style.background = pct < .2 ? "var(--bad)" : pct < .45 ? "var(--warn)" : "var(--ok)";
+  const a = $("aviso");
+  if (bloq) { a.className = ""; a.style.display = "block"; a.textContent = "Batería agotada: motores bloqueados. ¡A cargar!"; }
+  else if (baja) { a.className = "warn"; a.style.display = "block"; a.textContent = "Batería baja"; }
+  else a.style.display = "none";
+}
+
+function barra(el, v) {
+  v = Math.max(-1, Math.min(1, v || 0));
+  el.style.height = Math.abs(v) * 50 + "%";
+  el.style.top = v >= 0 ? (50 - v * 50) + "%" : "50%";
+}
+
+// ---------- Joystick táctil ----------
+const pad = $("pad"), knob = $("knob");
+let tocando = false;
+function moverKnob(nx, ny) {
+  const r = pad.clientWidth * 0.33;
+  knob.style.transform = `translate(${nx * r}px, ${-ny * r}px)`;
+}
+function desdeEvento(e) {
+  const b = pad.getBoundingClientRect();
+  let nx = (e.clientX - b.left - b.width / 2) / (b.width * 0.33);
+  let ny = -(e.clientY - b.top - b.height / 2) / (b.height * 0.33);
+  const len = Math.hypot(nx, ny);
+  if (len > 1) { nx /= len; ny /= len; }
+  x = nx; y = ny; moverKnob(x, y);
+}
+pad.addEventListener("pointerdown", e => { tocando = true; pad.setPointerCapture(e.pointerId); desdeEvento(e); });
+pad.addEventListener("pointermove", e => { if (tocando) desdeEvento(e); });
+const soltar = () => { tocando = false; x = 0; y = 0; moverKnob(0, 0); };
+pad.addEventListener("pointerup", soltar);
+pad.addEventListener("pointercancel", soltar);
+
+// ---------- Teclado (WASD / flechas) ----------
+const mapa = { w:"u", arrowup:"u", s:"d", arrowdown:"d", a:"l", arrowleft:"l", d:"r", arrowright:"r" };
+addEventListener("keydown", e => { const k = mapa[e.key.toLowerCase()]; if (k) { teclas[k] = 1; e.preventDefault(); } if (e.key === " ") soltar(); });
+addEventListener("keyup", e => { const k = mapa[e.key.toLowerCase()]; if (k) teclas[k] = 0; });
+
+// ---------- Slider y STOP ----------
+$("vel").oninput = () => $("vel-txt").textContent = $("vel").value + "%";
+$("stop").onclick = soltar;
+
+// Si la pestaña se oculta (bloqueaste el celu), frenamos.
+document.addEventListener("visibilitychange", () => { if (document.hidden) soltar(); });
+
+// ---------- Envío de comandos: 20 veces por segundo ----------
+setInterval(() => {
+  let cx = x, cy = y;
+  if (!tocando && (teclas.u || teclas.d || teclas.l || teclas.r)) {
+    cy = (teclas.u ? 1 : 0) - (teclas.d ? 1 : 0);
+    cx = ((teclas.r ? 1 : 0) - (teclas.l ? 1 : 0)) * 0.7;
+    moverKnob(cx, cy);
+  } else if (!tocando) moverKnob(0, 0);
+  if (ws && ws.readyState === 1) {
+    ws.send(JSON.stringify({ x: +cx.toFixed(2), y: +cy.toFixed(2), s: $("vel").value / 100 }));
+  }
+}, 50);
+
+conectar();
+</script>
+</body>
+</html>
