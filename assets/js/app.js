@@ -10,7 +10,7 @@
 
   /* ---------------- Enlaces al repositorio ---------------- */
   // En GitHub Pages (usuario.github.io/repo) se deduce solo. Si no, se usa este valor.
-  const REPO_FALLBACK = "https://github.com/";
+  const REPO_FALLBACK = "https://github.com/andresbulgheroni/robotito";
   function repoUrl() {
     const h = location.hostname;
     if (h.endsWith(".github.io")) {
