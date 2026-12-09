@@ -68,12 +68,28 @@
   const matDone = store.get("materiales", {});
   const stepsDone = store.get("pasos", {});
 
+  const ruta = () => document.documentElement.getAttribute("data-ruta") || "soldar";
+  const rowVisible = r => !r.dataset.modo || r.dataset.modo === ruta();
   function updateProgress() {
-    const m = matRows.filter(r => matDone[r.dataset.id]).length;
+    const visibles = matRows.filter(rowVisible);
+    const m = visibles.filter(r => matDone[r.dataset.id]).length;
     const s = steps.filter(st => stepsDone[st.dataset.step]).length;
-    $("#prog-txt").textContent = `${s} de ${steps.length} pasos · ${m} de ${matRows.length} materiales`;
+    $("#prog-txt").textContent = `${s} de ${steps.length} pasos · ${m} de ${visibles.length} materiales`;
     $("#prog-bar").style.width = (s / steps.length) * 100 + "%";
   }
+
+  /* Ruta con / sin soldadura */
+  const modoBtns = $$(".modo-opt");
+  function paintRuta() {
+    modoBtns.forEach(b => b.setAttribute("aria-checked", String(b.dataset.modo === ruta())));
+  }
+  modoBtns.forEach(b => b.addEventListener("click", () => {
+    document.documentElement.setAttribute("data-ruta", b.dataset.modo);
+    try { localStorage.setItem("ruta", b.dataset.modo); } catch (e) { /* modo privado */ }
+    paintRuta();
+    updateProgress();
+  }));
+  paintRuta();
   matRows.forEach(r => {
     const cb = $("input", r);
     cb.checked = !!matDone[r.dataset.id];

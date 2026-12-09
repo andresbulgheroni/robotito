@@ -11,9 +11,11 @@
 <script>
   // tema antes de pintar (evita parpadeo)
   (function () {
-    var t = localStorage.getItem("tema");
+    var t = null, r = null;
+    try { t = localStorage.getItem("tema"); r = localStorage.getItem("ruta"); } catch (e) {}
     if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", t);
+    document.documentElement.setAttribute("data-ruta", r === "sin" ? "sin" : "soldar");
   })();
 </script>
 </head>
@@ -88,7 +90,7 @@
     <ul class="chips">
       <li class="chip">Nivel <b>principiante</b></li>
       <li class="chip">Tiempo <b>2 fines de semana</b></li>
-      <li class="chip">Costo <b>≈ USD 55–95</b></li>
+      <li class="chip">Costo <b>≈ $180–280 mil</b></li>
       <li class="chip">Control <b>WiFi desde el celu</b></li>
     </ul>
     <div class="btns">
@@ -382,41 +384,69 @@
 <section class="sec" id="materiales">
   <div class="eyebrow">05 · Lista de compras</div>
   <h2>Materiales</h2>
-  <p class="lead">Todo lo necesario para la fase 1. Marcá lo que ya conseguiste: queda guardado en este navegador.</p>
+  <p class="lead">Todo lo necesario para la fase 1, con precios en pesos. Elegí si vas a soldar o no, y marcá lo que ya conseguiste: queda guardado en este navegador.</p>
+
+  <div class="modo-picker" role="radiogroup" aria-label="Ruta de armado">
+    <button type="button" class="modo-opt" data-modo="soldar" role="radio">
+      <b>Con soldadura</b>
+      <span>Más firme y prolijo. Aprendés a soldar, que vas a necesitar en la fase 2.</span>
+    </button>
+    <button type="button" class="modo-opt" data-modo="sin" role="radio">
+      <b>Sin soldar</b>
+      <span>Todo enchufado, atornillado o con conectores de palanca. Ideal para arrancar ya.</span>
+    </button>
+  </div>
+
   <div class="callout acc">
     <svg><use href="#i-info"/></svg>
-    <div><b>Lista preliminar</b><p>Los modelos están definidos, pero los precios son estimados en dólares. En la próxima etapa la investigamos en detalle: marcas confiables, dónde comprar (proveedores locales, MercadoLibre, AliExpress) y precios actualizados.</p></div>
+    <div><b>Precios relevados el 8 de diciembre de 2026</b><p>En pesos argentinos, de MercadoLibre y tiendas de electrónica (dólar oficial ≈ $1.645). Los que dicen <span class="est">estimado</span> no tenían un precio claro publicado. Cambian rápido: verificá antes de comprar.</p></div>
   </div>
+
   <div class="table-wrap">
-    <table id="tabla-materiales">
-      <thead><tr><th class="check-cell"></th><th>Componente</th><th>Cant.</th><th>Para qué</th><th>USD aprox.</th></tr></thead>
+    <table id="tabla-materiales" data-modo="soldar">
+      <thead><tr><th class="check-cell"></th><th>Componente</th><th>Cant.</th><th>Para qué</th><th>Precio (ARS)</th></tr></thead>
       <tbody>
         <tr class="group-row"><td colspan="5">Cerebro, músculos y cuerpo</td></tr>
-        <tr data-id="esp32"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>ESP32‑S3‑DevKitC‑1</b> (N16R8 o N8R2)<span class="sub">O un clon compatible con USB‑C (ej. “YD‑ESP32‑S3”). Que diga <i>S3</i>.</span></td><td>1</td><td>El cerebro: WiFi, servidor web, control</td><td class="nowrap">7–12</td></tr>
-        <tr data-id="tb6612"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Driver TB6612FNG</b> (módulo)<span class="sub">Comprá uno de repuesto. Evitá el L298N.</span></td><td>2</td><td>Manejan los motores: uno por lado</td><td class="nowrap">2–4 c/u</td></tr>
-        <tr data-id="chasis"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Kit chasis 4WD</b> con 4 motores TT 1:48 y 4 ruedas<span class="sub">El clásico de acrílico de dos pisos. Que traiga los motores amarillos.</span></td><td>1</td><td>El cuerpo y las ruedas</td><td class="nowrap">12–20</td></tr>
+        <tr data-id="esp32"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>ESP32‑S3‑DevKitC‑1 N16R8</b><span class="sub">Que diga <i>S3</i> y <i>N16R8</i> (16 MB de memoria + 8 MB de PSRAM). <span class="ns">Sin soldar: elegí una que venga con los pines soldados.</span> <a href="https://listado.mercadolibre.com.ar/esp32-s3-n16r8" target="_blank" rel="noopener">Buscar en ML</a></span></td><td>1</td><td>El cerebro: WiFi, servidor web, control</td><td class="nowrap">32.000–37.000</td></tr>
+        <tr data-id="tb6612"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Driver TB6612FNG</b> (módulo)<span class="sub">Ej.: <a href="https://www.emakers.com.ar/tienda/motores-y-actuadores/control-de-motores/modulo-driver-motor-paso-a-paso-tb6612fng-em4-9913" target="_blank" rel="noopener">Emakers</a> $6.497 · <a href="https://arsumo.com.ar/productos/tb6612fng-driver-motor/" target="_blank" rel="noopener">Arsumo</a> $10.560. <span class="ns">Sin soldar: preguntá si vienen con los pines soldados (muchos los traen sueltos).</span></span></td><td>2</td><td>Manejan los motores: uno por lado</td><td class="nowrap">6.500–10.500 c/u</td></tr>
+        <tr data-id="chasis"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Kit chasis 4WD</b> con 4 motores TT y 4 ruedas<span class="sub">Ej.: <a href="https://todomicro.com.ar/ROBOTICA/757-kit-chasis-motor-ruedas-y-portapila-para-robot-auto-4wd.html" target="_blank" rel="noopener">TodoMicro</a> ≈ $27.000–29.000 (trae portapilas de AA, que no usamos). <span class="ns">Sin soldar: preguntá si los motores vienen con los cables soldados.</span></span></td><td>1</td><td>El cuerpo y las ruedas</td><td class="nowrap">27.000–47.000</td></tr>
 
         <tr class="group-row"><td colspan="5">Energía</td></tr>
-        <tr data-id="celdas"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Celdas 18650 de alta descarga</b><span class="sub">De marca: Samsung 25R/30Q, Molicel P28A, LG HG2 o similar. Planas (sin “botón”).</span></td><td>2</td><td>La batería: 7.4 V en serie</td><td class="nowrap">4–8 c/u</td></tr>
-        <tr data-id="portapilas"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Portapilas 2×18650 en serie</b> con cables<span class="sub">Verificá que diga “serie” / salida 7.4 V.</span></td><td>1</td><td>Sostiene y conecta las celdas</td><td class="nowrap">1–2</td></tr>
-        <tr data-id="cargador"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cargador inteligente de 18650</b><span class="sub">XTAR, Nitecore, Liitokala o similar. Las celdas se sacan para cargar.</span></td><td>1</td><td>Cargar las celdas de forma segura</td><td class="nowrap">8–20</td></tr>
-        <tr data-id="buck"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Convertidor buck ajustable</b> (MP1584EN o Mini‑360)<span class="sub">Vienen de a varios: guardá repuestos.</span></td><td>1</td><td>Baja 7.4 V → 5 V para el ESP32</td><td class="nowrap">1–2</td></tr>
-        <tr data-id="diodo"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Diodo Schottky 1N5819</b> (o SS34)</td><td>2</td><td>Protege si conectás USB y batería a la vez</td><td class="nowrap">&lt; 1</td></tr>
-        <tr data-id="interruptor"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Interruptor</b> de palanca o basculante (≥ 3 A)</td><td>1</td><td>Prender y apagar el robot</td><td class="nowrap">1</td></tr>
-        <tr data-id="fusible"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Portafusible + fusibles 5 A</b><span class="sub">Tipo “mini blade” de auto o de vidrio 5×20 mm. Comprá varios.</span></td><td>1</td><td>Corta si hay un cortocircuito</td><td class="nowrap">1–2</td></tr>
+        <tr data-id="celdas"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Celdas 18650 de alta descarga</b><span class="sub">Ej.: <a href="https://www.hobbymotors.com.ar/store/index.php?route=product%2Fproduct&amp;product_id=1432" target="_blank" rel="noopener">Molicel P28A en Hobbymotors</a> ≈ $19.500 c/u (punta plana). Samsung 25R/30Q o LG HG2 también sirven. Desconfiá de las muy baratas o de las que dicen “9900 mAh”.</span></td><td>2</td><td>La batería: 7.4 V en serie</td><td class="nowrap">17.000–22.000 c/u</td></tr>
+        <tr data-id="portapilas"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Portapilas 2×18650 en serie</b> con cables<span class="sub">Que diga “serie” o salida 7.4 V. <a href="https://listado.mercadolibre.com.ar/portapilas-2x18650" target="_blank" rel="noopener">Buscar en ML</a></span></td><td>1</td><td>Sostiene y conecta las celdas</td><td class="nowrap">3.000–6.000 <span class="est">estimado</span></td></tr>
+        <tr data-id="cargador"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cargador de 18650</b> (Liitokala Lii‑202, XTAR o similar)<span class="sub">Es lo más caro de la lista: si alguien conocido tiene uno, pedíselo. <a href="https://listado.mercadolibre.com.ar/cargador-18650-liitokala" target="_blank" rel="noopener">Buscar en ML</a></span></td><td>1</td><td>Cargar las celdas de forma segura</td><td class="nowrap">40.000–49.000</td></tr>
+        <tr data-id="buck" data-modo="soldar"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Convertidor buck MP1584EN</b> (ajustable)<span class="sub">Chiquito, con pads para soldar. También vienen packs de 10 a ≈ $16.700. <a href="https://listado.mercadolibre.com.ar/mp1584" target="_blank" rel="noopener">Buscar en ML</a></span></td><td>1</td><td>Baja 7.4 V → 5 V para el ESP32</td><td class="nowrap">≈ 3.500</td></tr>
+        <tr data-id="buck-sin" data-modo="sin"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Convertidor buck LM2596 con display</b><span class="sub">Se conecta con <b>borneras de tornillo</b> y muestra el voltaje en pantalla. Mirá en la foto que tenga las borneras azules. <a href="https://listado.mercadolibre.com.ar/lm2596-voltimetro" target="_blank" rel="noopener">Buscar en ML</a></span></td><td>1</td><td>Baja 7.4 V → 5 V para el ESP32</td><td class="nowrap">≈ 7.500</td></tr>
+        <tr data-id="diodo"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Diodo Schottky 1N5819</b> (o SS34)<span class="sub"><span class="ns">Sin soldar: va pinchado en la protoboard.</span></span></td><td>2</td><td>Protege si conectás USB y batería a la vez</td><td class="nowrap">&lt; 1.000 <span class="est">estimado</span></td></tr>
+        <tr data-id="interruptor" data-modo="soldar"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Interruptor</b> de palanca o basculante (≥ 3 A)</td><td>1</td><td>Prender y apagar el robot</td><td class="nowrap">1.500–3.000 <span class="est">estimado</span></td></tr>
+        <tr data-id="interruptor-sin" data-modo="sin"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Interruptor de paso para cable</b> (tipo velador)<span class="sub">Se abre con un destornillador y los cables van con tornillo. En cualquier ferretería o casa de electricidad.</span></td><td>1</td><td>Prender y apagar el robot</td><td class="nowrap">2.000–4.000 <span class="est">estimado</span></td></tr>
+        <tr data-id="fusible"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Portafusible aéreo con cables + fusibles 5 A</b><span class="sub">Tipo “mini blade” de auto, de casa de repuestos o de audio para auto. Comprá varios fusibles.</span></td><td>1</td><td>Corta si hay un cortocircuito</td><td class="nowrap">1.000–4.000 <span class="est">estimado</span></td></tr>
+        <tr data-id="wago" data-modo="sin"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Conectores de palanca Wago 221</b> (3 vías)<span class="sub">Unen cables sin soldar: levantás la palanca, metés el cable pelado y bajás. Pack de 10 ≈ $14.400. Más barato: una regleta de empalme a tornillo. <a href="https://listado.mercadolibre.com.ar/wago-221" target="_blank" rel="noopener">Buscar en ML</a></span></td><td>1 pack</td><td>Unir batería, fusible, interruptor y buck</td><td class="nowrap">14.000–16.000</td></tr>
 
         <tr class="group-row"><td colspan="5">Conexiones y componentes chicos</td></tr>
-        <tr data-id="protoboard"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Protoboard 400 puntos</b><span class="sub">Con autoadhesivo atrás. Las chicas entran en el chasis.</span></td><td>2</td><td>Conectar sin soldar</td><td class="nowrap">2–4</td></tr>
-        <tr data-id="dupont"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Kit de cables Dupont</b> (macho‑macho, macho‑hembra, hembra‑hembra)</td><td>1</td><td>Todas las señales</td><td class="nowrap">3</td></tr>
-        <tr data-id="cable"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cable siliconado 20–22 AWG</b> rojo y negro<span class="sub">1 metro de cada uno alcanza. El siliconado es flexible y no se derrite al soldar.</span></td><td>2 m</td><td>Motores y alimentación</td><td class="nowrap">2–3</td></tr>
-        <tr data-id="cap100n"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Capacitores cerámicos 100 nF</b> (código “104”)</td><td>6</td><td>Filtran el ruido de los motores</td><td class="nowrap">&lt; 1</td></tr>
-        <tr data-id="cap470"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Capacitores electrolíticos 470 µF, 16 V o más</b></td><td>2</td><td>Estabilizan la alimentación de los drivers</td><td class="nowrap">&lt; 1</td></tr>
-        <tr data-id="resist"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Resistencias 100 kΩ y 33 kΩ</b><span class="sub">O un kit surtido (útil para siempre).</span></td><td>1 + 1</td><td>Medir el voltaje de la batería</td><td class="nowrap">&lt; 1</td></tr>
-        <tr data-id="usb"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cable USB‑C de datos</b><span class="sub">Ojo: muchos cables solo cargan y no transmiten datos.</span></td><td>1</td><td>Programar el ESP32</td><td class="nowrap">2</td></tr>
-        <tr data-id="varios"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Varios</b>: termocontraíble, precintos, cinta doble faz o velcro</td><td>—</td><td>Prolijidad y que nada se suelte</td><td class="nowrap">3</td></tr>
-        <tr class="total-row"><td></td><td colspan="3">Total estimado del robot (sin herramientas)</td><td class="nowrap">≈ 55–95</td></tr>
+        <tr data-id="protoboard"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Protoboard 400 puntos</b><span class="sub">Con autoadhesivo atrás. Las chicas entran en el chasis.</span></td><td>2</td><td>Conectar sin soldar</td><td class="nowrap">2.500–5.000 c/u <span class="est">estimado</span></td></tr>
+        <tr data-id="dupont"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Kit de cables Dupont</b> (macho‑macho, macho‑hembra, hembra‑hembra)<span class="sub">El de 120 cables (40 de cada tipo) alcanza y sobra.</span></td><td>1</td><td>Todas las señales</td><td class="nowrap">5.000–9.000 <span class="est">estimado</span></td></tr>
+        <tr data-id="cable"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cable 20–22 AWG</b> rojo y negro<span class="sub">1 metro de cada uno. El siliconado es flexible y no se derrite al soldar.</span></td><td>2 m</td><td>Motores y alimentación</td><td class="nowrap">3.000–6.000 <span class="est">estimado</span></td></tr>
+        <tr data-id="cap100n"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Capacitores cerámicos 100 nF</b> (código “104”)<span class="sub"><span class="ns">Sin soldar: van en la protoboard, entre las dos salidas de cada motor del driver.</span></span></td><td>6</td><td>Filtran el ruido de los motores</td><td class="nowrap">2.000–5.000 <span class="est">en total, estimado</span></td></tr>
+        <tr data-id="cap470"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Capacitores electrolíticos 470 µF, 16 V o más</b></td><td>2</td><td>Estabilizan la alimentación de los drivers</td><td class="nowrap">incluido arriba</td></tr>
+        <tr data-id="resist"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Resistencias 100 kΩ y 33 kΩ</b><span class="sub">O un kit surtido, que sirve para siempre.</span></td><td>1 + 1</td><td>Medir el voltaje de la batería</td><td class="nowrap">incluido arriba</td></tr>
+        <tr data-id="usb"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Cable USB‑C de datos</b><span class="sub">Ojo: muchos cables solo cargan y no transmiten datos.</span></td><td>1</td><td>Programar el ESP32</td><td class="nowrap">3.000–6.000 <span class="est">estimado</span></td></tr>
+        <tr data-id="varios"><td class="check-cell"><input type="checkbox" class="tick" aria-label="Conseguido"></td><td><b>Varios</b>: precintos, cinta doble faz o velcro<span class="sub"><span class="sol">Y termocontraíble para aislar las soldaduras.</span></span></td><td>—</td><td>Prolijidad y que nada se suelte</td><td class="nowrap">4.000–8.000 <span class="est">estimado</span></td></tr>
+        <tr class="total-row"><td></td><td colspan="3">Total del robot <span class="sol">(con soldadura)</span><span class="ns">(sin soldar)</span><span class="sub">Sin herramientas. Sin el cargador, restá unos $45.000.</span></td><td class="nowrap"><span class="sol">≈ 180.000–260.000</span><span class="ns">≈ 190.000–280.000</span></td></tr>
       </tbody>
     </table>
+  </div>
+
+  <h3>Dónde comprar</h3>
+  <div class="grid c3">
+    <div class="card"><span class="k">Lo más fácil</span><h4>MercadoLibre</h4><p class="small">Tiene todo. Fijate en la reputación del vendedor, que diga <b>“envío desde Argentina”</b> (las “compras internacionales” tardan semanas) y que la publicación esté activa. Comprar varias cosas al mismo vendedor ahorra envíos.</p></div>
+    <div class="card"><span class="k">Tiendas de electrónica</span><h4>Con stock y factura</h4><p class="small"><a href="https://www.emakers.com.ar" target="_blank" rel="noopener">Emakers</a>, <a href="https://arsumo.com.ar" target="_blank" rel="noopener">Arsumo</a> y <a href="https://todomicro.com.ar" target="_blank" rel="noopener">TodoMicro</a> tienen módulos y kits de robótica. Para celdas originales, <a href="https://www.hobbymotors.com.ar" target="_blank" rel="noopener">Hobbymotors</a>. Ojo: algunas muestran el precio sin IVA.</p></div>
+    <div class="card"><span class="k">Más barato, más lento</span><h4>AliExpress</h4><p class="small">Placas, drivers y módulos salen bastante más baratos, pero tardan de 2 a 6 semanas y hay que sumar envío e impuestos. Sirve para repuestos y para la fase 2. Las <b>celdas 18650 no</b>: compralas acá, de origen conocido.</p></div>
+  </div>
+  <div class="callout warn">
+    <svg><use href="#i-warn"/></svg>
+    <div><b>Para no comprar truchos</b>
+    <p>Las placas ESP32‑S3 tienen impreso el modelo en el módulo metálico (buscá “N16R8”). Las celdas 18650 originales pesan unos 45 g y nunca dicen más de 3500 mAh: “9900 mAh” es falso siempre. Y si un precio es la mitad que el resto, desconfiá.</p></div>
   </div>
 </section>
 
@@ -424,16 +454,16 @@
 <section class="sec" id="herramientas">
   <div class="eyebrow">06 · El taller</div>
   <h2>Herramientas</h2>
-  <p class="lead">Se compran una vez y te sirven para todos los robots que vengan.</p>
+  <p class="lead">Se compran una vez y te sirven para todos los robots que vengan. <span class="ns-inline">Si vas por la ruta <b>sin soldar</b>, el soldador y el estaño pueden esperar a la fase 2.</span></p>
   <div class="grid c3">
-    <div class="card"><span class="k">Imprescindible</span><h4>Soldador con temperatura regulable</h4><p class="small">Un <b>Pinecil</b> (USB‑C, calienta en segundos, ~USD 30) o una estación básica regulable. Evitá los lápices de 30 W sin control. 320–350 °C para empezar.</p></div>
-    <div class="card"><span class="k">Imprescindible</span><h4>Multímetro digital</h4><p class="small">Para ajustar el regulador, medir la batería y encontrar fallas. Uno básico de USD 10–25 alcanza.</p></div>
-    <div class="card"><span class="k">Imprescindible</span><h4>Estaño 0.8 mm con flux</h4><p class="small">El 63/37 o 60/40 es el más fácil para aprender. El “sin plomo” funde más caliente. Lavate las manos después de soldar.</p></div>
-    <div class="card"><span class="k">Imprescindible</span><h4>Pelacables y alicate de corte</h4><p class="small">Un pelacables automático te ahorra mucha paciencia.</p></div>
-    <div class="card"><span class="k">Imprescindible</span><h4>Destornilladores chicos</h4><p class="small">Phillips y plano. El kit del chasis trae tornillos M3.</p></div>
-    <div class="card"><span class="k">Recomendado</span><h4>Pistola de silicona caliente</h4><p class="small">Para fijar cables y reforzar las soldaduras de los motores.</p></div>
-    <div class="card"><span class="k">Recomendado</span><h4>Tercera mano / soporte</h4><p class="small">Sostiene las piezas mientras soldás.</p></div>
-    <div class="card"><span class="k">Recomendado</span><h4>Malla desoldante</h4><p class="small">Para corregir errores de soldadura.</p></div>
+    <div class="card"><span class="k">Imprescindible</span><h4>Multímetro digital</h4><p class="small">Para medir la batería, verificar el regulador y encontrar fallas. Uno básico alcanza. Lo necesitás en las dos rutas.</p></div>
+    <div class="card"><span class="k">Para soldar</span><h4>Soldador con temperatura regulable</h4><p class="small">Uno de 60 W con regulación cuesta ≈ $22.000–32.000 (Frávega, MercadoLibre). Hay kits con soldador + multímetro por ≈ $49.000. Evitá los lápices sin control de temperatura. 320–350 °C para empezar.</p></div>
+    <div class="card"><span class="k">Para soldar</span><h4>Estaño 0.8 mm con flux</h4><p class="small">El 63/37 o 60/40 es el más fácil para aprender. El “sin plomo” funde más caliente. Lavate las manos después de soldar.</p></div>
+    <div class="card"><span class="k">Imprescindible</span><h4>Pelacables y alicate de corte</h4><p class="small">Un pelacables automático te ahorra mucha paciencia. También sirve para los conectores de palanca.</p></div>
+    <div class="card"><span class="k">Imprescindible</span><h4>Destornilladores chicos</h4><p class="small">Phillips y plano. El kit del chasis trae tornillos M3, y las borneras del regulador se ajustan con un plano chico.</p></div>
+    <div class="card"><span class="k">Recomendado</span><h4>Pistola de silicona caliente</h4><p class="small">Para fijar cables y que la vibración no los afloje.</p></div>
+    <div class="card"><span class="k">Para soldar</span><h4>Tercera mano / soporte</h4><p class="small">Sostiene las piezas mientras soldás. Opcional, pero ayuda.</p></div>
+    <div class="card"><span class="k">Para soldar</span><h4>Malla desoldante</h4><p class="small">Para corregir errores de soldadura.</p></div>
     <div class="card"><span class="k">Seguridad</span><h4>Anteojos de protección</h4><p class="small">El estaño salpica y los cables cortados saltan. Ventilá el lugar.</p></div>
   </div>
 </section>
@@ -498,6 +528,7 @@ esptool --chip esp32s3 --port COM5 --baud 460800 write_flash 0 ESP32_GENERIC_S3-
       <li>Poné una gota de silicona caliente sobre cada soldadura: la vibración termina cortando los cables si no.</li>
       <li>Pasá los cables hacia arriba por los agujeros del chasis y <b>etiquetá cada par</b> con cinta de papel: <code>DI</code>, <code>TI</code>, <code>DD</code>, <code>TD</code> (delantero/trasero, izquierdo/derecho). Colocá las ruedas.</li>
     </ol>
+    <div class="callout tip ruta-sin"><svg><use href="#i-tip"/></svg><div><b>Ruta sin soldar</b><p>Si los motores ya traen cables, salteá los puntos 2 y 3: los capacitores de 100 nF van en la protoboard (paso 4). Si vinieron sin cables, pasá la punta pelada por el agujerito del terminal, retorcela bien y cubrila con cinta o termocontraíble. Funciona, aunque una soldadura es más confiable.</p></div></div>
     <p class="small muted"><b>Verificación:</b> si tocás los dos cables de un motor con la batería (un instante), la rueda gira.</p>
     <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
   </article>
@@ -513,6 +544,14 @@ esptool --chip esp32s3 --port COM5 --baud 460800 write_flash 0 ESP32_GENERIC_S3-
       <li>Soldá el <b>diodo Schottky</b> a la salida: la punta sin franja (ánodo) al <code>OUT+</code>; la punta con <b>franja</b> (cátodo) es tu nueva salida de 5 V hacia el ESP32. Medí después del diodo: ≈ <b>4.9–5.0 V</b>.</li>
       <li>Apagá. Todavía no conectes nada al ESP32.</li>
     </ol>
+    <div class="callout tip ruta-sin"><svg><use href="#i-tip"/></svg><div><b>Ruta sin soldar</b>
+      <ul>
+        <li>Uní el cable rojo del portapilas, el portafusible y el interruptor de paso con <b>conectores de palanca</b>: uno por cada unión.</li>
+        <li>El último conector del lado rojo es tu <b>BAT+</b>: de ahí salen el cable a la entrada (+) del regulador y un cable Dupont macho hacia la línea roja (+) de la protoboard. Otro conector junta el negro del portapilas, la entrada (−) del regulador y un Dupont hacia la línea azul (−).</li>
+        <li>En el <b>LM2596 con display</b>, con el botón elegí que muestre la salida y girá el tornillito del preset hasta leer <b>5.2 V</b>. Confirmalo con el multímetro: el display puede diferir unas décimas.</li>
+        <li>El diodo va pinchado en la protoboard: el cable de la salida (+) del regulador entra por el lado <b>sin franja</b>, y del lado <b>con franja</b> sale el 5 V hacia el ESP32.</li>
+      </ul>
+    </div></div>
     <figure class="figure">
       <svg viewBox="0 0 900 360" aria-label="Diagrama de energía">
         <!-- bateria -->
@@ -600,6 +639,7 @@ esptool --chip esp32s3 --port COM5 --baud 460800 write_flash 0 ESP32_GENERIC_S3-
       <li>Poné un <b>capacitor de 470 µF</b> entre <code>VM</code> y <code>GND</code> de cada driver. <b>Tiene polaridad</b>: la franja marca el negativo, que va a GND.</li>
       <li>Conectá la salida de 5 V (después del diodo) al pin <code>5V</code> del ESP32.</li>
     </ol>
+    <div class="callout tip ruta-sin"><svg><use href="#i-tip"/></svg><div><b>Ruta sin soldar</b><p>Con los módulos que vienen con pines soldados, todo se pincha. Los cables de los motores entran en la protoboard al lado de las salidas del driver; si son muy finos y se salen, retorcé la punta. Los capacitores de 100 nF van ahí mismo: uno entre <code>AO1</code> y <code>AO2</code> y otro entre <code>BO1</code> y <code>BO2</code>, en cada driver.</p></div></div>
     <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Revisá todo dos veces con el robot apagado</b><p>Con el multímetro en modo continuidad (el que pita), verificá que todas las GND estén unidas y que BAT+ <b>no</b> tenga continuidad con GND.</p></div></div>
     <p class="small muted"><b>Verificación:</b> tabla de conexiones completa y tachada.</p>
     <button class="done-btn"><svg width="16" height="16"><use href="#i-check"/></svg><span>Marcar como hecho</span></button>
