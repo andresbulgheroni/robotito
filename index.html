@@ -7,7 +7,7 @@
 <meta name="description" content="Guía completa, paso a paso, para armar un robot de 4 ruedas a control remoto con ESP32-S3 y MicroPython, manejado desde el celular por WiFi.">
 <meta name="theme-color" content="#e2560b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='9' width='24' height='16' rx='5' fill='%23e2560b'/%3E%3Ccircle cx='12' cy='17' r='3' fill='%23fff'/%3E%3Ccircle cx='20' cy='17' r='3' fill='%23fff'/%3E%3Crect x='15' y='3' width='2' height='6' fill='%23e2560b'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="stylesheet" href="assets/css/style.css?v=3">
 <script>
   // tema antes de pintar (evita parpadeo)
   (function () {
@@ -384,7 +384,7 @@
 <section class="sec" id="materiales">
   <div class="eyebrow">05 · Lista de compras</div>
   <h2>Materiales</h2>
-  <p class="lead">Todo lo necesario para la fase 1, con precios en pesos. Elegí si vas a soldar o no, y marcá lo que ya conseguiste: queda guardado en este navegador.</p>
+  <p class="lead">Todo lo necesario para la fase 1, con precios en pesos. Elegí si vas a soldar o no, y marcá lo que ya conseguiste: queda guardado en este navegador. Si querés ir directo a comprar, mirá la <a href="#carrito">lista tienda por tienda</a>.</p>
 
   <div class="modo-picker" role="radiogroup" aria-label="Ruta de armado">
     <button type="button" class="modo-opt" data-modo="soldar" role="radio">
@@ -435,6 +435,58 @@
         <tr class="total-row"><td></td><td colspan="3">Total del robot <span class="sol">(con soldadura)</span><span class="ns">(sin soldar)</span><span class="sub">Sin herramientas. Sin el cargador, restá unos $45.000.</span></td><td class="nowrap"><span class="sol">≈ 180.000–260.000</span><span class="ns">≈ 190.000–280.000</span></td></tr>
       </tbody>
     </table>
+  </div>
+
+  <h3 id="carrito">Lista de compra, tienda por tienda</h3>
+  <p>Publicaciones puntuales, revisadas el <b>10 de diciembre de 2026</b> y con stock en ese momento. Comprando así son tres pedidos (Emakers, TodoMicro y Hobbymotors) más un par de cosas de MercadoLibre y del barrio. La lista cambia según la ruta que elegiste arriba.</p>
+
+  <div class="table-wrap">
+    <table class="carrito">
+      <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th></tr></thead>
+      <tbody>
+        <tr class="group-row"><td colspan="4">1 · Emakers: la electrónica</td></tr>
+        <tr><td><a href="https://www.emakers.com.ar/tienda/motores-y-actuadores/control-de-motores/modulo-driver-motor-paso-a-paso-tb6612fng-em4-9913" target="_blank" rel="noopener">Módulo driver TB6612FNG</a><span class="sub"><span class="ns">Antes de comprar, preguntales por WhatsApp si vienen con los pines soldados.</span><span class="sol">Si los pines vienen sueltos, los soldás en el paso 4.</span></span></td><td class="num">2</td><td class="num">6.497</td><td class="num">12.994</td></tr>
+        <tr><td><a href="https://www.emakers.com.ar/tienda/modulos-alimentacion-y-pilas/portapilas/porta-baterias-18650-x-2-c-conector-21-em4520" target="_blank" rel="noopener">Portapilas 2×18650 con plug</a><span class="sub">Cortá el plug y pelá los dos cables. Con las celdas puestas, el multímetro tiene que marcar entre 7 y 8.4 V; si marca 3.7 V es de los “en paralelo” y no sirve.</span></td><td class="num">1</td><td class="num">1.547</td><td class="num">1.547</td></tr>
+        <tr><td><a href="https://www.emakers.com.ar/tienda/plaquetas-y-protoboards/protoboards/protoboard-experimental-400-puntos-em5000" target="_blank" rel="noopener">Protoboard 400 puntos</a></td><td class="num">2</td><td class="num">1.626</td><td class="num">3.252</td></tr>
+        <tr><td><a href="https://www.emakers.com.ar/tienda/adaptadores-cables-y-conectores/cables-dupont-para-protoboard/kit-40-cables-dupont-macho-macho-20cm-para-protoboard-ard-jp-mm-40pin" target="_blank" rel="noopener">Cables Dupont macho‑macho 20 cm (40)</a></td><td class="num">1</td><td class="num">2.439</td><td class="num">2.439</td></tr>
+        <tr><td><a href="https://www.emakers.com.ar/tienda/componentes-electronicos/capacitores/capacitor-ceramico-de-100nf-x50-unidades" target="_blank" rel="noopener">Capacitor cerámico 100 nF (pack de 50)</a><span class="sub">Usás 6; el resto te queda para los próximos proyectos.</span></td><td class="num">1</td><td class="num">2.033</td><td class="num">2.033</td></tr>
+        <tr data-modo="soldar"><td><a href="https://www.emakers.com.ar/tienda/modulos-alimentacion-y-pilas/fuentes-de-alimentacion/modulo-fuente-de-alimentacion-steep-down-lm2596s-dc-dc-em2053" target="_blank" rel="noopener">Regulador LM2596S</a><span class="sub">Va en lugar del MP1584 de la lista: hace lo mismo, es un poco más grande y lo comprás en el mismo pedido. También se ajusta a 5.2 V con su tornillito.</span></td><td class="num">1</td><td class="num">1.671</td><td class="num">1.671</td></tr>
+        <tr data-modo="soldar"><td><a href="https://www.emakers.com.ar/tienda/componentes-electronicos/pulsadores-interruptores/llave-palanca-switch-spdt-on-on-6a-125v-mts-102-3pin" target="_blank" rel="noopener">Llave de palanca 6 A</a><span class="sub">Tiene 3 patas: usá la del medio y una de las de los costados.</span></td><td class="num">1</td><td class="num">1.088</td><td class="num">1.088</td></tr>
+        <tr class="subtotal-row"><td colspan="3">Subtotal Emakers <span class="muted">(más envío)</span></td><td class="num"><span class="sol">25.024</span><span class="ns">22.265</span></td></tr>
+
+        <tr class="group-row"><td colspan="4">2 · TodoMicro: el chasis</td></tr>
+        <tr><td><a href="https://www.todomicro.com.ar/757-kit-chasis-motor-ruedas-y-portapila-robot-auto-4wd.html" target="_blank" rel="noopener">Kit chasis 4WD con motores y ruedas</a><span class="sub"><span class="ns">Preguntá si los motores vienen con los cables soldados.</span><span class="sol">Trae un portapilas de pilas AA que no vas a usar.</span></span></td><td class="num">1</td><td class="num">27.187</td><td class="num">27.187</td></tr>
+        <tr><td><a href="https://www.todomicro.com.ar/244-cables-macho-hembra-de-20cm-40-unidades.html" target="_blank" rel="noopener">Cables Dupont macho‑hembra 20 cm (40)</a><span class="sub">Para enchufar directo en los pines del ESP32 si no entra cómodo en la protoboard.</span></td><td class="num">1</td><td class="num">3.211</td><td class="num">3.211</td></tr>
+        <tr data-modo="sin"><td><a href="https://www.todomicro.com.ar/248-fuente-step-down-dc-dc-con-voltimetro.html" target="_blank" rel="noopener">Regulador LM2596 con voltímetro</a><span class="sub">Con borneras de tornillo en la entrada y la salida, confirmado en la ficha.</span></td><td class="num">1</td><td class="num">6.901</td><td class="num">6.901</td></tr>
+        <tr class="opt-row"><td><a href="https://www.todomicro.com.ar/500-multimetro-digital-dt830b.html" target="_blank" rel="noopener">Multímetro digital DT830B</a> <span class="est">opcional</span><span class="sub">Solo si no tenés uno. Básico, pero alcanza para todo lo de esta guía.</span></td><td class="num">1</td><td class="num">5.681</td><td class="num muted">no sumado</td></tr>
+        <tr class="subtotal-row"><td colspan="3">Subtotal TodoMicro <span class="muted">(más envío)</span></td><td class="num"><span class="sol">30.398</span><span class="ns">37.299</span></td></tr>
+
+        <tr class="group-row"><td colspan="4">3 · Hobbymotors: las celdas</td></tr>
+        <tr><td><a href="https://www.hobbymotors.com.ar/store/index.php?route=product%2Fproduct&amp;product_id=1432" target="_blank" rel="noopener">Celda Molicel P28A 18650 (2800 mAh, 35 A)</a><span class="sub">Originales, de punta plana. Venden de a 2 como mínimo, justo lo que necesitás.</span></td><td class="num">2</td><td class="num">19.506</td><td class="num">39.012</td></tr>
+        <tr class="subtotal-row"><td colspan="3">Subtotal Hobbymotors <span class="muted">(más envío)</span></td><td class="num">39.012</td></tr>
+
+        <tr class="group-row"><td colspan="4">4 · MercadoLibre</td></tr>
+        <tr><td><a href="https://listado.mercadolibre.com.ar/esp32-s3-n16r8" target="_blank" rel="noopener">ESP32‑S3‑DevKitC‑1 N16R8</a><span class="sub">Elegí una publicación que diga <b>N16R8</b> (no N8R2 ni N16R2), con envío desde Argentina y vendedor con buena reputación.<span class="ns"> Que diga “pines soldados” o se vean soldados en las fotos.</span></span></td><td class="num">1</td><td class="num" colspan="2">≈ 20.000–37.000</td></tr>
+        <tr><td><a href="https://listado.mercadolibre.com.ar/liitokala-lii-202" target="_blank" rel="noopener">Cargador Liitokala Lii‑202</a><span class="sub">Si alguien te presta un cargador de 18650, te ahorrás esta compra.</span></td><td class="num">1</td><td class="num" colspan="2">≈ 40.000–49.000</td></tr>
+        <tr><td><a href="https://listado.mercadolibre.com.ar/portafusible-aereo-mini" target="_blank" rel="noopener">Portafusible aéreo + fusibles de 5 A</a><span class="sub">También lo tienen en cualquier casa de repuestos o de audio para auto.</span></td><td class="num">1</td><td class="num" colspan="2">≈ 1.000–4.000 <span class="est">estimado</span></td></tr>
+        <tr data-modo="sin"><td><a href="https://listado.mercadolibre.com.ar/wago-221" target="_blank" rel="noopener">Conectores de palanca Wago 221, 3 vías (pack de 10)</a><span class="sub">O una regleta de empalme a tornillo de ferretería, más barata.</span></td><td class="num">1</td><td class="num" colspan="2">≈ 14.400–16.000</td></tr>
+        <tr><td><a href="https://listado.mercadolibre.com.ar/cable-usb-c-datos" target="_blank" rel="noopener">Cable USB‑C de datos</a> <span class="est">si no tenés</span><span class="sub">El de un celular moderno suele servir. Si la compu no detecta la placa, probá con otro cable.</span></td><td class="num">1</td><td class="num" colspan="2">≈ 3.000–6.000</td></tr>
+
+        <tr class="group-row"><td colspan="4">5 · Casa de electrónica y ferretería del barrio</td></tr>
+        <tr><td><b>Diodo Schottky 1N5819</b><span class="sub">Si no hay cerca, en <a href="https://listado.mercadolibre.com.ar/1n5819" target="_blank" rel="noopener">MercadoLibre</a> vienen de a 10.</span></td><td class="num">2</td><td class="num" colspan="2" rowspan="3">≈ 3.000–6.000 en total <span class="est">estimado</span></td></tr>
+        <tr><td><b>Capacitor electrolítico 470 µF, 16 V o más</b></td><td class="num">2</td></tr>
+        <tr><td><b>Resistencias 100 kΩ y 33 kΩ</b>, 1/4 W<span class="sub">Pedilas sueltas: los kits surtidos casi nunca traen 33 kΩ.</span></td><td class="num">1 + 1</td></tr>
+        <tr><td><b>Cable 20–22 AWG</b> rojo y negro, 1 m de cada uno</td><td class="num">2 m</td><td class="num" colspan="2">≈ 2.000–4.000 <span class="est">estimado</span></td></tr>
+        <tr data-modo="sin"><td><b>Interruptor de paso para cable</b> (tipo velador)</td><td class="num">1</td><td class="num" colspan="2">≈ 2.000–4.000 <span class="est">estimado</span></td></tr>
+        <tr><td><b>Precintos y cinta doble faz</b></td><td class="num">—</td><td class="num" colspan="2">≈ 3.000–6.000 <span class="est">estimado</span></td></tr>
+
+        <tr class="total-row"><td colspan="3">Total con esta lista<span class="sub">Sin envíos ni herramientas. Si conseguís prestado el cargador, restá 40.000–49.000.</span></td><td class="num"><span class="sol">≈ 165.000–205.000</span><span class="ns">≈ 185.000–230.000</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout tip">
+    <svg><use href="#i-tip"/></svg>
+    <div><b>Antes de pagar</b><p>Los precios de Emakers, TodoMicro y Hobbymotors son los de su web, con IVA, y cambian seguido. Sumá el envío de cada tienda, o retirá en persona si te queda cerca. MercadoLibre no muestra las publicaciones sin una cuenta, así que ahí te dejo la búsqueda exacta y qué revisar en vez de un link fijo.</p></div>
   </div>
 
   <h3>Dónde comprar</h3>
@@ -1054,6 +1106,6 @@ mpremote reset</code></pre>
   </main>
 </div>
 
-<script src="assets/js/app.js?v=2"></script>
+<script src="assets/js/app.js?v=3"></script>
 </body>
 </html>

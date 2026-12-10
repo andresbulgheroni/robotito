@@ -286,6 +286,11 @@ html[data-ruta="sin"] .sol { display: none; }
   color: var(--muted); border: 1px dashed var(--line); border-radius: 5px; padding: 0 5px; margin-left: 4px;
   vertical-align: middle; white-space: nowrap;
 }
+table.carrito th.num, table.carrito td.num { text-align: right; white-space: nowrap; }
+table.carrito td:first-child a { font-weight: 650; }
+.subtotal-row td { font-weight: 700; border-bottom-width: 2px; }
+.opt-row td { color: var(--muted); }
+.opt-row td a { color: inherit; }
 .callout ul { margin: .3rem 0 0; padding-left: 1.1rem; }
 .callout li { margin: .25rem 0; }
 
